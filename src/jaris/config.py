@@ -111,12 +111,11 @@ def load_config(config_path: str | Path | None = None) -> JarisConfig:
     config.tts.engine = os.environ.get(
         "JARIS_TTS_ENGINE", config.tts.engine
     )
-    config.tts.azure_endpoint = os.environ.get(
-        "AZURE_OPENAI_ENDPOINT", config.tts.azure_endpoint
-    )
-    config.tts.azure_api_key = os.environ.get(
-        "AZURE_OPENAI_API_KEY", config.tts.azure_api_key
-    )
+    # Only use env vars as fallback if config.yaml didn't set them
+    if not config.tts.azure_endpoint:
+        config.tts.azure_endpoint = os.environ.get("AZURE_OPENAI_ENDPOINT", "")
+    if not config.tts.azure_api_key:
+        config.tts.azure_api_key = os.environ.get("AZURE_OPENAI_API_KEY", "")
 
     config.project_dir = config_path.parent
 

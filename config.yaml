@@ -11,7 +11,7 @@ audio:
   sample_rate: 16000
   channels: 1
   frame_duration_ms: 80
-  wake_word_threshold: 0.5
+  wake_word_threshold: 0.3  # lower = triggers more easily (was 0.5, too strict)
   silence_timeout_ms: 400  # end-of-speech detection — 400ms silence = done talking
 
 stt:
@@ -23,10 +23,10 @@ stt:
 tts:
   engine: "azure"  # "azure" (best), "edge" (free fallback), "macos" (instant), "chatterbox" (voice clone)
   azure_endpoint: "REDACTED_AZURE_ENDPOINT"
+  azure_api_key: "REDACTED_AZURE_API_KEY"
   azure_deployment: "tts"
   azure_voice: "onyx"  # deep, authoritative — closest to JARVIS
   azure_api_version: "2025-03-01-preview"
-  # Set AZURE_OPENAI_API_KEY env var for the key
   edge_voice: "en-GB-RyanNeural"  # free fallback
   macos_voice: "Daniel"
   voice_reference: "data/voices/jarvis_reference.wav"
