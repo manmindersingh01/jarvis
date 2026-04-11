@@ -45,14 +45,22 @@ Relevant memories from past conversations are also provided as context below. Us
 def build_system_prompt(
     memory_context: str = "",
     user_name: str = "",
+    known_facts: list[dict] | None = None,
 ) -> str:
-    """Build the full system prompt with personality and memory context."""
+    """Build the full system prompt with personality, facts, and memory context."""
     prompt = JARIS_PERSONALITY
 
     if user_name:
         prompt += f"\n## User\nThe user's name is {user_name}.\n"
 
+    # Inject ALL known facts so Claude always has them — no search needed
+    if known_facts:
+        prompt += "\n## Everything You Know About The User\n"
+        prompt += "Use this naturally. Never say 'according to my records'.\n\n"
+        for fact in known_facts:
+            prompt += f"- {fact['key']}: {fact['value']}\n"
+
     if memory_context:
-        prompt += f"\n## Relevant Memory Context\n{memory_context}\n"
+        prompt += f"\n## Recent Conversation Context\n{memory_context}\n"
 
     return prompt

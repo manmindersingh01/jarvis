@@ -179,74 +179,66 @@ class JarisPipeline:
         return None
 
     async def _process_and_speak(self, text: str) -> None:
-        """Send text to Claude brain, synthesize response, and play it."""
+        """Send text to Claude brain, synthesize full response, and play it."""
         self._state = "processing"
 
         # Record user turn in memory
         self.conversation.add_turn("user", text)
         self.patterns.record_interaction()
 
-        # Build memory context for Claude
+        # Inject ALL known facts (not search — just dump everything)
+        all_facts = self.knowledge.get_facts()
+
+        # Build conversation memory context
         memory_context = self.conversation.build_context(
             text, max_tokens=self.config.memory.context_tokens
         )
 
-        # Add knowledge base facts if relevant
-        facts = self.knowledge.search_facts(text)
-        if facts:
-            fact_lines = [f"  {f['key']}: {f['value']}" for f in facts[:5]]
-            memory_context += "\n\nRelevant facts:\n" + "\n".join(fact_lines)
+        # Build full prompt with all facts + conversation context
+        full_memory = ""
+        if all_facts:
+            fact_lines = [f"  {f['key']}: {f['value']}" for f in all_facts]
+            full_memory = "Known facts:\n" + "\n".join(fact_lines)
+        if memory_context:
+            full_memory += "\n\n" + memory_context
 
         try:
+            # Collect the FULL response from Claude first
             full_response = ""
-            pending_audio: asyncio.Task | None = None
-
-            # Mute mic while JARIS speaks to prevent self-capture
-            self.capture.mute()
-
-            async for sentence in self.brain.think(text, memory_context=memory_context):
+            async for sentence in self.brain.think(text, memory_context=full_memory):
                 if not self._running:
                     break
-
-                self._state = "speaking"
-                logger.info(f"JARIS: {sentence}")
                 full_response += sentence + " "
 
-                try:
-                    if pending_audio is not None:
-                        prev_audio = await pending_audio
-                        await self.player.play(prev_audio, sample_rate=self.synthesizer.sample_rate)
+            full_response = full_response.strip()
+            if not full_response:
+                return
 
-                    pending_audio = asyncio.create_task(self.synthesizer.synthesize(sentence))
+            logger.info(f"JARIS: {full_response}")
 
-                except Exception as e:
-                    logger.error(f"TTS/playback error: {e}")
-                    pending_audio = None
+            # Single TTS call for the entire response — natural prosody, no gaps
+            self._state = "speaking"
+            self.capture.mute()
 
-            # Play the last sentence
-            if pending_audio is not None:
-                try:
-                    last_audio = await pending_audio
-                    await self.player.play(last_audio, sample_rate=self.synthesizer.sample_rate)
-                except Exception as e:
-                    logger.error(f"Final TTS/playback error: {e}")
+            try:
+                audio = await self.synthesizer.synthesize(full_response)
+                await self.player.play(audio, sample_rate=self.synthesizer.sample_rate)
+            except Exception as e:
+                logger.error(f"TTS/playback error: {e}")
 
-            # Unmute mic for follow-up listening
             self.capture.unmute()
 
-            # Record assistant response in memory
-            if full_response.strip():
-                self.conversation.add_turn("assistant", full_response.strip())
+            # Record in memory
+            self.conversation.add_turn("assistant", full_response)
 
         except Exception as e:
             logger.error(f"Brain error: {e}")
             self.capture.mute()
             try:
-                fallback = "I'm sorry, I encountered an error. Please try again."
-                audio = await self.synthesizer.synthesize(fallback)
+                audio = await self.synthesizer.synthesize("Sorry, I encountered an error.")
                 await self.player.play(audio, sample_rate=self.synthesizer.sample_rate)
             except Exception:
-                logger.error("Failed to speak fallback message")
+                pass
             finally:
                 self.capture.unmute()
 
