@@ -8,6 +8,7 @@ from collections import deque
 
 import numpy as np
 import sounddevice as sd
+import soxr
 
 from jaris.config import AudioConfig
 
@@ -15,15 +16,25 @@ logger = logging.getLogger(__name__)
 
 
 class AudioCapture:
-    """Continuous mic capture that feeds audio frames to consumers."""
+    """Continuous mic capture that feeds 16kHz audio frames to consumers.
+
+    Opens the mic at its native sample rate (usually 48kHz on Mac) and
+    resamples to 16kHz on the fly. Frames are delivered at ~80ms intervals
+    (1280 samples at 16kHz).
+    """
+
+    TARGET_SR = 16000  # All downstream models expect 16kHz
 
     def __init__(self, config: AudioConfig) -> None:
         self.config = config
         self._frame_queue: asyncio.Queue[np.ndarray] = asyncio.Queue(maxsize=100)
         self._stream: sd.InputStream | None = None
         self._loop: asyncio.AbstractEventLoop | None = None
-        # Ring buffer: keep last 30 seconds of audio for context
-        max_frames = int(30 * config.sample_rate / config.frame_samples)
+        self._native_sr: int = 0
+        self._resampler: soxr.ResampleStream | None = None
+        # Ring buffer: keep last 30 seconds of 16kHz audio
+        target_frame_samples = config.frame_samples  # 1280 at 16kHz
+        max_frames = int(30 * self.TARGET_SR / target_frame_samples)
         self._ring_buffer: deque[np.ndarray] = deque(maxlen=max_frames)
 
     def _audio_callback(
@@ -36,27 +47,54 @@ class AudioCapture:
         """Called by sounddevice from audio thread — must be fast."""
         if status:
             logger.warning(f"Audio capture status: {status}")
-        # Copy the data (sounddevice reuses the buffer)
-        frame = indata[:, 0].copy()
-        self._ring_buffer.append(frame)
+
+        raw = indata[:, 0].copy()
+
+        # Resample from native rate to 16kHz if needed
+        if self._resampler is not None:
+            resampled = self._resampler.resample_chunk(raw)
+        else:
+            resampled = raw
+
+        if len(resampled) == 0:
+            return
+
+        self._ring_buffer.append(resampled)
         if self._loop is not None:
-            self._loop.call_soon_threadsafe(self._frame_queue.put_nowait, frame)
+            try:
+                self._loop.call_soon_threadsafe(self._frame_queue.put_nowait, resampled)
+            except asyncio.QueueFull:
+                pass  # Drop frame if consumer is too slow
 
     async def start(self) -> None:
         """Start the audio capture stream."""
         self._loop = asyncio.get_running_loop()
+
+        # Query the default input device's native sample rate
+        dev_info = sd.query_devices(kind="input")
+        self._native_sr = int(dev_info["default_samplerate"])
+
+        # Set up resampler if native rate differs from target
+        if self._native_sr != self.TARGET_SR:
+            self._resampler = soxr.ResampleStream(
+                self._native_sr,
+                self.TARGET_SR,
+                num_channels=1,
+                dtype=np.float32,
+            )
+            logger.info(f"Resampling: {self._native_sr}Hz → {self.TARGET_SR}Hz")
+
+        # Open stream at native rate with default blocksize (let CoreAudio choose)
         self._stream = sd.InputStream(
-            samplerate=self.config.sample_rate,
+            samplerate=self._native_sr,
             channels=self.config.channels,
             dtype="float32",
-            blocksize=self.config.frame_samples,
             callback=self._audio_callback,
         )
         self._stream.start()
         logger.info(
-            f"Audio capture started: {self.config.sample_rate}Hz, "
-            f"{self.config.frame_samples} samples/frame "
-            f"({self.config.frame_duration_ms}ms)"
+            f"Audio capture started: native {self._native_sr}Hz, "
+            f"output {self.TARGET_SR}Hz"
         )
 
     async def stop(self) -> None:
@@ -68,13 +106,14 @@ class AudioCapture:
             logger.info("Audio capture stopped")
 
     async def get_frame(self) -> np.ndarray:
-        """Get the next audio frame. Blocks until available."""
+        """Get the next audio frame (16kHz). Blocks until available."""
         return await self._frame_queue.get()
 
     def get_recent_audio(self, seconds: float) -> np.ndarray:
-        """Get the last N seconds of audio from the ring buffer."""
-        frames_needed = int(seconds * self.config.sample_rate / self.config.frame_samples)
-        frames = list(self._ring_buffer)[-frames_needed:]
+        """Get the last N seconds of 16kHz audio from the ring buffer."""
+        samples_needed = int(seconds * self.TARGET_SR)
+        frames = list(self._ring_buffer)
         if not frames:
             return np.array([], dtype=np.float32)
-        return np.concatenate(frames)
+        audio = np.concatenate(frames)
+        return audio[-samples_needed:]
