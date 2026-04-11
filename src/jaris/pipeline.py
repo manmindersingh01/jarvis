@@ -196,7 +196,7 @@ class JarisPipeline:
                 # Synthesize and play the sentence
                 try:
                     audio = await self.synthesizer.synthesize(sentence)
-                    await self.player.play(audio)
+                    await self.player.play(audio, sample_rate=self.synthesizer.sample_rate)
                 except Exception as e:
                     logger.error(f"TTS/playback error: {e}")
                     # Continue with next sentence even if one fails
@@ -215,7 +215,7 @@ class JarisPipeline:
             try:
                 fallback = "I'm sorry, I encountered an error. Please try again."
                 audio = await self.synthesizer.synthesize(fallback)
-                await self.player.play(audio)
+                await self.player.play(audio, sample_rate=self.synthesizer.sample_rate)
             except Exception:
                 logger.error("Failed to speak fallback message")
 

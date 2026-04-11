@@ -21,7 +21,8 @@ stt:
   compute_type: "int8"
 
 tts:
-  engine: "chatterbox"  # or "elevenlabs"
+  engine: "macos"  # "macos" (instant, Daniel voice) or "chatterbox" (slow, voice clone)
+  macos_voice: "Daniel"  # British male — closest to JARVIS
   voice_reference: "data/voices/jarvis_reference.wav"
 
 memory:
