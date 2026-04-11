@@ -27,7 +27,7 @@ class AudioCapture:
 
     def __init__(self, config: AudioConfig) -> None:
         self.config = config
-        self._frame_queue: asyncio.Queue[np.ndarray] = asyncio.Queue(maxsize=100)
+        self._frame_queue: asyncio.Queue[np.ndarray] = asyncio.Queue(maxsize=500)
         self._stream: sd.InputStream | None = None
         self._loop: asyncio.AbstractEventLoop | None = None
         self._native_sr: int = 0
@@ -61,10 +61,14 @@ class AudioCapture:
 
         self._ring_buffer.append(resampled)
         if self._loop is not None:
-            try:
-                self._loop.call_soon_threadsafe(self._frame_queue.put_nowait, resampled)
-            except asyncio.QueueFull:
-                pass  # Drop frame if consumer is too slow
+            self._loop.call_soon_threadsafe(self._enqueue_frame, resampled)
+
+    def _enqueue_frame(self, frame: np.ndarray) -> None:
+        """Enqueue a frame, silently dropping if the queue is full."""
+        try:
+            self._frame_queue.put_nowait(frame)
+        except asyncio.QueueFull:
+            pass  # Drop frame — consumer is too slow
 
     async def start(self) -> None:
         """Start the audio capture stream."""

@@ -52,7 +52,7 @@ class JarisBrain:
     async def stop(self) -> None:
         """Disconnect the Claude Agent SDK client."""
         if self._client is not None:
-            self._client.disconnect()
+            await self._client.disconnect()
             self._client = None
             logger.info("JARIS brain disconnected")
 
