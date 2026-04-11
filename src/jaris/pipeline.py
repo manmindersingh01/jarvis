@@ -95,6 +95,7 @@ class JarisPipeline:
         await self.capture.stop()
         await self.brain.stop()
         self.player.stop()
+        self.player.close()
         self.knowledge.close()
         logger.info("JARIS pipeline stopped")
 

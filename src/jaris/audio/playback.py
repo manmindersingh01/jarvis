@@ -12,21 +12,25 @@ import sounddevice as sd
 
 logger = logging.getLogger(__name__)
 
-CROSSFADE_SAMPLES = 120  # 5ms at 24kHz
+# Fade duration in samples (10ms at 24kHz = 240 samples)
+FADE_SAMPLES = 240
+# Silence padding after audio (100ms at 24kHz)
+SILENCE_PAD_SAMPLES = 2400
 
 
-def crossfade(a: np.ndarray, b: np.ndarray, n: int = CROSSFADE_SAMPLES) -> np.ndarray:
-    """Concatenate two audio arrays with crossfade to eliminate clicks."""
-    if len(a) < n or len(b) < n:
-        return np.concatenate([a, b])
-    fade_out = np.linspace(1.0, 0.0, n, dtype=np.float32)
-    fade_in = np.linspace(0.0, 1.0, n, dtype=np.float32)
-    overlap = a[-n:] * fade_out + b[:n] * fade_in
-    return np.concatenate([a[:-n], overlap, b[n:]])
+def apply_fade(audio: np.ndarray) -> np.ndarray:
+    """Apply fade-in at start and fade-out at end to prevent clicks."""
+    n = min(FADE_SAMPLES, len(audio) // 4)
+    if n < 2:
+        return audio
+    result = audio.copy()
+    result[:n] *= np.linspace(0.0, 1.0, n, dtype=np.float32)
+    result[-n:] *= np.linspace(1.0, 0.0, n, dtype=np.float32)
+    return result
 
 
 class AudioPlayer:
-    """Plays audio through a persistent output stream — no clicks between chunks."""
+    """Plays audio through a persistent output stream — no clicks."""
 
     def __init__(self, sample_rate: int = 24000) -> None:
         self.sample_rate = sample_rate
@@ -45,13 +49,15 @@ class AudioPlayer:
             try:
                 chunk = self._audio_queue.get_nowait()
             except queue.Empty:
+                # No data — fill with silence, keep stream running
                 outdata[filled:, 0] = 0.0
                 return
 
             if chunk is None:
+                # Sentinel — fill rest with silence, signal done, keep stream alive
                 outdata[filled:, 0] = 0.0
                 self._done_event.set()
-                raise sd.CallbackStop
+                return
 
             needed = frames - filled
             if len(chunk) <= needed:
@@ -78,12 +84,15 @@ class AudioPlayer:
         self._stream.start()
 
     async def play(self, audio: np.ndarray, sample_rate: int | None = None) -> None:
-        """Play audio through persistent stream — no clicks."""
+        """Play audio — click-free with fade and silence padding."""
         sr = sample_rate or self.sample_rate
         self._playing = True
         self._interrupt.clear()
         self._done_event.clear()
         self._ensure_stream(sr)
+
+        # Apply fade-in/out to prevent clicks
+        audio = apply_fade(audio)
 
         # Enqueue audio in blocks
         block_size = 4096
@@ -92,7 +101,11 @@ class AudioPlayer:
                 break
             self._audio_queue.put(audio[i : i + block_size])
 
-        # Sentinel to signal end
+        # Silence padding at the end — smooth transition to silence
+        pad = np.zeros(SILENCE_PAD_SAMPLES, dtype=np.float32)
+        self._audio_queue.put(pad)
+
+        # Sentinel to signal done (stream stays open — no click)
         self._audio_queue.put(None)
 
         # Wait for playback to finish
@@ -116,5 +129,6 @@ class AudioPlayer:
 
     def close(self) -> None:
         if self._stream is not None:
+            self._stream.stop()
             self._stream.close()
             self._stream = None

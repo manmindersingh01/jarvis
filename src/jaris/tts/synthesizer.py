@@ -110,6 +110,7 @@ class Synthesizer:
             "input": text,
             "voice": self.config.azure_voice,
             "response_format": "pcm",
+            "speed": self.config.azure_speed,
         }
 
         try:

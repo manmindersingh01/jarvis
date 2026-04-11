@@ -45,6 +45,7 @@ class TTSConfig:
     azure_api_key: str = ""
     azure_deployment: str = "tts"
     azure_voice: str = "onyx"  # deep, authoritative — closest to JARVIS
+    azure_speed: float = 0.85  # slightly slower for clarity (1.0 = default, 0.25-4.0 range)
     azure_api_version: str = "2025-03-01-preview"
     # Edge TTS (free fallback)
     edge_voice: str = "en-GB-RyanNeural"

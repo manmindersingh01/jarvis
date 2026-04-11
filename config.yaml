@@ -26,6 +26,7 @@ tts:
   azure_api_key: "REDACTED_AZURE_API_KEY"
   azure_deployment: "tts"
   azure_voice: "onyx"  # deep, authoritative — closest to JARVIS
+  azure_speed: 0.85  # slower for clarity (1.0 = normal, lower = slower)
   azure_api_version: "2025-03-01-preview"
   edge_voice: "en-GB-RyanNeural"  # free fallback
   macos_voice: "Daniel"
