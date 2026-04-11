@@ -32,6 +32,13 @@ class Synthesizer:
             logger.info(f"TTS engine '{self.config.engine}' — Chatterbox not loaded")
             return
 
+        # Patch: resemble-perth watermarker fails to build on macOS ARM.
+        # Replace with DummyWatermarker — watermarking is irrelevant for personal use.
+        import perth
+        if perth.PerthImplicitWatermarker is None:
+            logger.info("Patching Chatterbox: using DummyWatermarker (perth native ext unavailable)")
+            perth.PerthImplicitWatermarker = perth.DummyWatermarker
+
         from chatterbox.tts import ChatterboxTTS
 
         device = "mps" if torch.backends.mps.is_available() else "cpu"
