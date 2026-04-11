@@ -1,0 +1,30 @@
+# JARIS Configuration
+# Override with environment variables: JARIS_CLAUDE_MODEL, JARIS_TTS_ENGINE, etc.
+
+claude:
+  model: "claude-sonnet-4-6"
+  max_turns_per_request: 10
+  max_budget_per_request: 1.00
+
+audio:
+  sample_rate: 16000
+  channels: 1
+  frame_duration_ms: 80
+  wake_word_threshold: 0.5
+  silence_timeout_ms: 500
+
+stt:
+  model: "large-v3-turbo"
+  language: "en"
+  device: "cpu"
+  compute_type: "int8"
+
+tts:
+  engine: "chatterbox"  # or "elevenlabs"
+  voice_reference: "data/voices/jarvis_reference.wav"
+
+memory:
+  context_tokens: 2000
+  conversation_retention_hours: 24
+  chroma_dir: "data/chroma"
+  sqlite_path: "data/jaris.db"

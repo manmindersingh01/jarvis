@@ -1,0 +1,32 @@
+[project]
+name = "jaris"
+version = "0.1.0"
+description = "JARIS — Personal AI assistant with voice interface powered by Claude Code"
+requires-python = ">=3.11"
+dependencies = [
+    "claude-agent-sdk",
+    "sounddevice",
+    "numpy",
+    "openwakeword",
+    "faster-whisper",
+    "chatterbox-tts",
+    "silero-vad",
+    "chromadb",
+    "sentence-transformers",
+    "pyyaml",
+    "torch",
+    "torchaudio",
+]
+
+[project.optional-dependencies]
+elevenlabs = ["elevenlabs"]
+
+[project.scripts]
+jaris = "jaris.main:main"
+
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

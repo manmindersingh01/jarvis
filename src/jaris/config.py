@@ -1,0 +1,117 @@
+"""Configuration management for JARIS."""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import yaml
+
+
+@dataclass
+class ClaudeConfig:
+    model: str = "claude-sonnet-4-6"
+    max_turns_per_request: int = 10
+    max_budget_per_request: float = 1.00
+    api_key: str = ""
+
+
+@dataclass
+class AudioConfig:
+    sample_rate: int = 16000
+    channels: int = 1
+    frame_duration_ms: int = 80
+    wake_word_threshold: float = 0.5
+    silence_timeout_ms: int = 500
+
+    @property
+    def frame_samples(self) -> int:
+        return int(self.sample_rate * self.frame_duration_ms / 1000)
+
+
+@dataclass
+class STTConfig:
+    model: str = "large-v3-turbo"
+    language: str = "en"
+    device: str = "cpu"
+    compute_type: str = "int8"
+
+
+@dataclass
+class TTSConfig:
+    engine: str = "chatterbox"
+    voice_reference: str = "data/voices/jarvis_reference.wav"
+    elevenlabs_api_key: str = ""
+    elevenlabs_voice_id: str = ""
+
+
+@dataclass
+class MemoryConfig:
+    context_tokens: int = 2000
+    conversation_retention_hours: int = 24
+    chroma_dir: str = "data/chroma"
+    sqlite_path: str = "data/jaris.db"
+
+
+@dataclass
+class JarisConfig:
+    claude: ClaudeConfig = field(default_factory=ClaudeConfig)
+    audio: AudioConfig = field(default_factory=AudioConfig)
+    stt: STTConfig = field(default_factory=STTConfig)
+    tts: TTSConfig = field(default_factory=TTSConfig)
+    memory: MemoryConfig = field(default_factory=MemoryConfig)
+    project_dir: Path = field(default_factory=lambda: Path.cwd())
+
+
+def load_config(config_path: str | Path | None = None) -> JarisConfig:
+    """Load config from YAML file, overridden by environment variables."""
+    config = JarisConfig()
+
+    # Load from YAML if exists
+    if config_path is None:
+        config_path = Path.cwd() / "config.yaml"
+    config_path = Path(config_path)
+
+    if config_path.exists():
+        with open(config_path) as f:
+            raw = yaml.safe_load(f) or {}
+
+        if "claude" in raw:
+            for k, v in raw["claude"].items():
+                if hasattr(config.claude, k):
+                    setattr(config.claude, k, v)
+        if "audio" in raw:
+            for k, v in raw["audio"].items():
+                if hasattr(config.audio, k):
+                    setattr(config.audio, k, v)
+        if "stt" in raw:
+            for k, v in raw["stt"].items():
+                if hasattr(config.stt, k):
+                    setattr(config.stt, k, v)
+        if "tts" in raw:
+            for k, v in raw["tts"].items():
+                if hasattr(config.tts, k):
+                    setattr(config.tts, k, v)
+        if "memory" in raw:
+            for k, v in raw["memory"].items():
+                if hasattr(config.memory, k):
+                    setattr(config.memory, k, v)
+
+    # Environment variable overrides
+    config.claude.api_key = os.environ.get(
+        "ANTHROPIC_API_KEY", config.claude.api_key
+    )
+    config.claude.model = os.environ.get(
+        "JARIS_CLAUDE_MODEL", config.claude.model
+    )
+    config.tts.engine = os.environ.get(
+        "JARIS_TTS_ENGINE", config.tts.engine
+    )
+    config.tts.elevenlabs_api_key = os.environ.get(
+        "ELEVENLABS_API_KEY", config.tts.elevenlabs_api_key
+    )
+
+    config.project_dir = config_path.parent
+
+    return config
