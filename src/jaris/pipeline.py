@@ -1,0 +1,212 @@
+"""JARIS async pipeline — wires wake word, STT, brain, TTS, and playback together."""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+
+import numpy as np
+
+from jaris.audio.capture import AudioCapture
+from jaris.audio.playback import AudioPlayer
+from jaris.audio.vad import VoiceActivityDetector
+from jaris.audio.wake_word import WakeWordDetector
+from jaris.brain.agent import JarisBrain
+from jaris.brain.prompt_builder import build_system_prompt
+from jaris.config import JarisConfig
+from jaris.memory.conversation import ConversationMemory
+from jaris.memory.knowledge import KnowledgeBase
+from jaris.memory.patterns import PatternTracker
+from jaris.memory.store import VectorStore
+from jaris.stt.transcriber import Transcriber
+from jaris.tts.synthesizer import Synthesizer
+
+logger = logging.getLogger(__name__)
+
+
+class JarisPipeline:
+    """Orchestrates the full JARIS voice pipeline.
+
+    Flow: Mic → Wake Word → VAD + STT → Claude Brain → TTS → Speaker
+    """
+
+    def __init__(self, config: JarisConfig) -> None:
+        self.config = config
+        self.capture = AudioCapture(config.audio)
+        self.wake_word = WakeWordDetector(config.audio)
+        self.vad = VoiceActivityDetector(config.audio)
+        self.transcriber = Transcriber(config.stt)
+        self.brain = JarisBrain(config)
+        self.synthesizer = Synthesizer(config.tts)
+        self.player = AudioPlayer(sample_rate=self.synthesizer.sample_rate)
+
+        # Memory
+        self.vector_store = VectorStore(config.memory.chroma_dir)
+        self.knowledge = KnowledgeBase(config.memory.sqlite_path)
+        self.conversation = ConversationMemory(self.vector_store)
+        self.patterns = PatternTracker()
+
+        self._running = False
+        self._state: str = "idle"  # idle | listening | processing | speaking
+
+    async def start(self) -> None:
+        """Load all models and start the pipeline."""
+        logger.info("Loading JARIS components...")
+
+        # Load models (CPU-bound, do in threads)
+        await asyncio.to_thread(self.wake_word.load)
+        await asyncio.to_thread(self.vad.load)
+        await asyncio.to_thread(self.transcriber.load)
+        await asyncio.to_thread(self.synthesizer.load)
+
+        # Load memory
+        self.vector_store.load()
+        self.knowledge.load()
+
+        # Start brain (async)
+        system_prompt = build_system_prompt(user_name="Manminder")
+        await self.brain.start(system_prompt)
+
+        # Start audio capture
+        await self.capture.start()
+
+        self._running = True
+        logger.info("All components loaded. JARIS is ready.")
+        logger.info("Say 'Hey JARIS' to begin.")
+
+    async def stop(self) -> None:
+        """Stop the pipeline and clean up."""
+        self._running = False
+        await self.capture.stop()
+        await self.brain.stop()
+        self.player.stop()
+        self.knowledge.close()
+        logger.info("JARIS pipeline stopped")
+
+    async def run(self) -> None:
+        """Main pipeline loop."""
+        await self.start()
+
+        try:
+            while self._running:
+                await self._wake_word_loop()
+        except asyncio.CancelledError:
+            pass
+        finally:
+            await self.stop()
+
+    async def _wake_word_loop(self) -> None:
+        """Listen for wake word, then process a single interaction."""
+        self._state = "idle"
+
+        # Wait for wake word
+        while self._running:
+            frame = await self.capture.get_frame()
+            detected = await asyncio.to_thread(self.wake_word.process_frame, frame)
+            if detected:
+                logger.info("Wake word detected — listening...")
+                self._state = "listening"
+                break
+
+        if not self._running:
+            return
+
+        # Listen for speech and transcribe
+        text = await self._listen_and_transcribe()
+        if not text:
+            logger.info("No speech detected, returning to idle")
+            return
+
+        logger.info(f"User said: {text}")
+
+        # Process with Claude and speak response
+        self._state = "processing"
+        await self._process_and_speak(text)
+
+    async def _listen_and_transcribe(self) -> str | None:
+        """Listen for speech, detect end-of-speech, and transcribe."""
+        self.vad.reset()
+
+        # Timeout: if no speech detected within 10 seconds, give up
+        timeout = 10.0
+        start_time = asyncio.get_event_loop().time()
+
+        while self._running:
+            elapsed = asyncio.get_event_loop().time() - start_time
+            if elapsed > timeout:
+                logger.info("Listening timeout — no speech detected")
+                return None
+
+            frame = await self.capture.get_frame()
+
+            # Check for barge-in during playback
+            if self.player.is_playing:
+                self.player.stop()
+                logger.info("Barge-in: stopped playback")
+
+            speech_ended, audio = self.vad.process_frame(frame)
+            if speech_ended and audio is not None:
+                # Transcribe the captured audio
+                self._state = "processing"
+                text = await self.transcriber.transcribe(audio)
+                return text.strip() if text else None
+
+        return None
+
+    async def _process_and_speak(self, text: str) -> None:
+        """Send text to Claude brain, synthesize response, and play it."""
+        self._state = "processing"
+
+        # Record user turn in memory
+        self.conversation.add_turn("user", text)
+        self.patterns.record_interaction()
+
+        # Build memory context for Claude
+        memory_context = self.conversation.build_context(
+            text, max_tokens=self.config.memory.context_tokens
+        )
+
+        # Add knowledge base facts if relevant
+        facts = self.knowledge.search_facts(text)
+        if facts:
+            fact_lines = [f"  {f['key']}: {f['value']}" for f in facts[:5]]
+            memory_context += "\n\nRelevant facts:\n" + "\n".join(fact_lines)
+
+        try:
+            # Stream sentences from Claude and synthesize each
+            full_response = ""
+            async for sentence in self.brain.think(text, memory_context=memory_context):
+                if not self._running:
+                    break
+
+                self._state = "speaking"
+                logger.info(f"JARIS: {sentence}")
+                full_response += sentence + " "
+
+                # Synthesize and play the sentence
+                try:
+                    audio = await self.synthesizer.synthesize(sentence)
+                    await self.player.play(audio)
+                except Exception as e:
+                    logger.error(f"TTS/playback error: {e}")
+                    # Continue with next sentence even if one fails
+
+                # Check for barge-in between sentences
+                if self.player.is_playing:
+                    break
+
+            # Record assistant response in memory
+            if full_response.strip():
+                self.conversation.add_turn("assistant", full_response.strip())
+
+        except Exception as e:
+            logger.error(f"Brain error: {e}")
+            # Try to speak a fallback message
+            try:
+                fallback = "I'm sorry, I encountered an error. Please try again."
+                audio = await self.synthesizer.synthesize(fallback)
+                await self.player.play(audio)
+            except Exception:
+                logger.error("Failed to speak fallback message")
+
+        self._state = "idle"
