@@ -70,16 +70,13 @@ class Synthesizer:
         self.config.engine = "edge"
         self.sample_rate = EDGE_TTS_SR
 
-    def _get_azure_client(self):
-        """Lazy-init the Azure OpenAI async client."""
-        if self._azure_client is None:
-            from openai import AsyncAzureOpenAI
-            self._azure_client = AsyncAzureOpenAI(
-                azure_endpoint=self.config.azure_endpoint,
-                api_key=self.config.azure_api_key,
-                api_version=self.config.azure_api_version,
-            )
-        return self._azure_client
+    def _get_azure_url(self) -> str:
+        """Build the Azure TTS API URL."""
+        base = self.config.azure_endpoint.rstrip("/")
+        return (
+            f"{base}/openai/deployments/{self.config.azure_deployment}"
+            f"/audio/speech?api-version={self.config.azure_api_version}"
+        )
 
     def _load_chatterbox(self) -> None:
         import torch
@@ -100,20 +97,29 @@ class Synthesizer:
             self._voice_reference = str(ref_path)
 
     async def _synthesize_azure(self, text: str) -> np.ndarray:
-        """Synthesize using Azure OpenAI TTS — PCM output, ~500ms."""
-        client = self._get_azure_client()
+        """Synthesize using Azure OpenAI TTS — PCM output via REST."""
+        import aiohttp
+
+        url = self._get_azure_url()
+        headers = {
+            "api-key": self.config.azure_api_key,
+            "Content-Type": "application/json",
+        }
+        payload = {
+            "model": "tts-1",
+            "input": text,
+            "voice": self.config.azure_voice,
+            "response_format": "pcm",
+        }
 
         try:
-            response = await client.audio.speech.create(
-                model=self.config.azure_deployment,
-                voice=self.config.azure_voice,
-                input=text,
-                response_format="pcm",  # Raw 24kHz 16-bit signed LE
-            )
+            async with aiohttp.ClientSession() as session:
+                async with session.post(url, headers=headers, json=payload) as resp:
+                    if resp.status != 200:
+                        error_text = await resp.text()
+                        raise RuntimeError(f"Azure TTS {resp.status}: {error_text[:200]}")
+                    pcm_bytes = await resp.read()
 
-            pcm_bytes = response.content
-
-            # Convert PCM (16-bit signed LE) to float32
             pcm_array = np.frombuffer(pcm_bytes, dtype=np.int16)
             audio = pcm_array.astype(np.float32) / 32768.0
             self.sample_rate = AZURE_TTS_SR
