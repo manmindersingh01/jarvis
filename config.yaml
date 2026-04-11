@@ -21,8 +21,9 @@ stt:
   compute_type: "int8"
 
 tts:
-  engine: "macos"  # "macos" (instant, Daniel voice) or "chatterbox" (slow, voice clone)
-  macos_voice: "Daniel"  # British male — closest to JARVIS
+  engine: "edge"  # "edge" (neural, free, best), "macos" (instant fallback), "chatterbox" (voice clone, slow)
+  edge_voice: "en-GB-RyanNeural"  # British male — JARVIS-like neural voice
+  macos_voice: "Daniel"  # fallback if edge-tts fails
   voice_reference: "data/voices/jarvis_reference.wav"
 
 memory:

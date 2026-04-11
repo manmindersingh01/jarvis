@@ -39,8 +39,9 @@ class STTConfig:
 
 @dataclass
 class TTSConfig:
-    engine: str = "macos"  # "macos" (instant) or "chatterbox" (slow, high quality)
-    macos_voice: str = "Daniel"  # British male — closest to JARVIS
+    engine: str = "edge"  # "edge" (neural, free), "macos" (instant), "chatterbox" (voice clone)
+    edge_voice: str = "en-GB-RyanNeural"  # British male — JARVIS-like
+    macos_voice: str = "Daniel"  # fallback
     voice_reference: str = "data/voices/jarvis_reference.wav"
     elevenlabs_api_key: str = ""
     elevenlabs_voice_id: str = ""
