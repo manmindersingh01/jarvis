@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import os
 import sys
 from pathlib import Path
 
@@ -40,9 +39,13 @@ def check_prerequisites() -> bool:
     """Check that required setup is done before starting."""
     ok = True
 
-    # Check API key
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        logger.error("ANTHROPIC_API_KEY not set. Export it before running JARIS.")
+    # Check Claude Code CLI is available (uses Max plan auth, no API key needed)
+    import shutil
+    if not shutil.which("claude"):
+        logger.error(
+            "Claude Code CLI not found. Install it first: "
+            "https://claude.ai/claude-code"
+        )
         ok = False
 
     # Check data directories exist

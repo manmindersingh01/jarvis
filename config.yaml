@@ -1,4 +1,5 @@
 # JARIS Configuration
+# Uses Claude Code CLI with your Max plan — no API keys needed.
 # Override with environment variables: JARIS_CLAUDE_MODEL, JARIS_TTS_ENGINE, etc.
 
 claude:

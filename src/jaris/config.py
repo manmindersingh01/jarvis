@@ -14,7 +14,6 @@ class ClaudeConfig:
     model: str = "claude-sonnet-4-6"
     max_turns_per_request: int = 10
     max_budget_per_request: float = 1.00
-    api_key: str = ""
 
 
 @dataclass
@@ -99,9 +98,6 @@ def load_config(config_path: str | Path | None = None) -> JarisConfig:
                     setattr(config.memory, k, v)
 
     # Environment variable overrides
-    config.claude.api_key = os.environ.get(
-        "ANTHROPIC_API_KEY", config.claude.api_key
-    )
     config.claude.model = os.environ.get(
         "JARIS_CLAUDE_MODEL", config.claude.model
     )
