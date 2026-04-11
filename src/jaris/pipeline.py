@@ -24,11 +24,16 @@ from jaris.tts.synthesizer import Synthesizer
 
 logger = logging.getLogger(__name__)
 
+# How long to keep listening for follow-up after a response (seconds)
+FOLLOWUP_TIMEOUT = 5.0
+# How long to wait for initial speech after wake word
+INITIAL_LISTEN_TIMEOUT = 8.0
+
 
 class JarisPipeline:
     """Orchestrates the full JARIS voice pipeline.
 
-    Flow: Mic → Wake Word → VAD + STT → Claude Brain → TTS → Speaker
+    Flow: Mic → Wake Word → [Conversation Loop: VAD+STT → Claude → TTS → Listen Again]
     """
 
     def __init__(self, config: JarisConfig) -> None:
@@ -106,7 +111,7 @@ class JarisPipeline:
             await self.stop()
 
     async def _wake_word_loop(self) -> None:
-        """Listen for wake word, then process a single interaction."""
+        """Listen for wake word, then enter conversation mode."""
         self._state = "idle"
 
         # Wait for wake word
@@ -121,42 +126,52 @@ class JarisPipeline:
         if not self._running:
             return
 
-        # Listen for speech and transcribe
-        text = await self._listen_and_transcribe()
-        if not text:
-            logger.info("No speech detected, returning to idle")
-            return
+        # === Conversation mode ===
+        # Keep listening after each response for follow-ups.
+        # No need to say "Hey JARIS" again within 5 seconds.
+        is_first_turn = True
 
-        logger.info(f"User said: {text}")
+        while self._running:
+            timeout = INITIAL_LISTEN_TIMEOUT if is_first_turn else FOLLOWUP_TIMEOUT
+            text = await self._listen_and_transcribe(timeout=timeout)
 
-        # Process with Claude and speak response
-        self._state = "processing"
-        await self._process_and_speak(text)
+            if not text:
+                if is_first_turn:
+                    logger.info("No speech detected, returning to idle")
+                else:
+                    logger.info("No follow-up, returning to wake word mode")
+                break
 
-    async def _listen_and_transcribe(self) -> str | None:
+            is_first_turn = False
+            logger.info(f"User said: {text}")
+
+            self._state = "processing"
+            await self._process_and_speak(text)
+
+            # After speaking, keep listening for follow-up
+            self._state = "listening"
+            logger.info("Listening for follow-up...")
+
+    async def _listen_and_transcribe(self, timeout: float = 8.0) -> str | None:
         """Listen for speech, detect end-of-speech, and transcribe."""
         self.vad.reset()
 
-        # Timeout: if no speech detected within 10 seconds, give up
-        timeout = 10.0
         start_time = asyncio.get_event_loop().time()
 
         while self._running:
             elapsed = asyncio.get_event_loop().time() - start_time
             if elapsed > timeout:
-                logger.info("Listening timeout — no speech detected")
                 return None
 
             frame = await self.capture.get_frame()
 
-            # Check for barge-in during playback
-            if self.player.is_playing:
+            # Barge-in: if user speaks while JARIS is playing, stop playback
+            if self.player.is_playing and self.vad.is_speaking:
                 self.player.stop()
                 logger.info("Barge-in: stopped playback")
 
             speech_ended, audio = self.vad.process_frame(frame)
             if speech_ended and audio is not None:
-                # Transcribe the captured audio
                 self._state = "processing"
                 text = await self.transcriber.transcribe(audio)
                 return text.strip() if text else None
@@ -183,8 +198,10 @@ class JarisPipeline:
             memory_context += "\n\nRelevant facts:\n" + "\n".join(fact_lines)
 
         try:
-            # Stream sentences from Claude and synthesize each
             full_response = ""
+            # Pre-fetch: start synthesizing sentence N+1 while playing sentence N
+            pending_audio: asyncio.Task | None = None
+
             async for sentence in self.brain.think(text, memory_context=memory_context):
                 if not self._running:
                     break
@@ -193,17 +210,28 @@ class JarisPipeline:
                 logger.info(f"JARIS: {sentence}")
                 full_response += sentence + " "
 
-                # Synthesize and play the sentence
                 try:
-                    audio = await self.synthesizer.synthesize(sentence)
-                    await self.player.play(audio, sample_rate=self.synthesizer.sample_rate)
+                    # If we have a pre-fetched audio from previous iteration, play it
+                    # while we synthesize the current sentence
+                    if pending_audio is not None:
+                        # Wait for previous playback to finish
+                        prev_audio = await pending_audio
+                        await self.player.play(prev_audio, sample_rate=self.synthesizer.sample_rate)
+
+                    # Start synthesizing this sentence (will be played next iteration or below)
+                    pending_audio = asyncio.create_task(self.synthesizer.synthesize(sentence))
+
                 except Exception as e:
                     logger.error(f"TTS/playback error: {e}")
-                    # Continue with next sentence even if one fails
+                    pending_audio = None
 
-                # Check for barge-in between sentences
-                if self.player.is_playing:
-                    break
+            # Play the last sentence
+            if pending_audio is not None:
+                try:
+                    last_audio = await pending_audio
+                    await self.player.play(last_audio, sample_rate=self.synthesizer.sample_rate)
+                except Exception as e:
+                    logger.error(f"Final TTS/playback error: {e}")
 
             # Record assistant response in memory
             if full_response.strip():
@@ -211,7 +239,6 @@ class JarisPipeline:
 
         except Exception as e:
             logger.error(f"Brain error: {e}")
-            # Try to speak a fallback message
             try:
                 fallback = "I'm sorry, I encountered an error. Please try again."
                 audio = await self.synthesizer.synthesize(fallback)

@@ -31,7 +31,7 @@ class AudioConfig:
 
 @dataclass
 class STTConfig:
-    model: str = "large-v3-turbo"
+    model: str = "base.en"  # English-only, fast on CPU. "large-v3-turbo" for accuracy.
     language: str = "en"
     device: str = "cpu"
     compute_type: str = "int8"

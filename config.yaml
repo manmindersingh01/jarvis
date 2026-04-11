@@ -12,10 +12,10 @@ audio:
   channels: 1
   frame_duration_ms: 80
   wake_word_threshold: 0.5
-  silence_timeout_ms: 500
+  silence_timeout_ms: 400  # end-of-speech detection — 400ms silence = done talking
 
 stt:
-  model: "large-v3-turbo"
+  model: "base.en"  # fast on Apple Silicon (~0.5s). Use "large-v3-turbo" for max accuracy
   language: "en"
   device: "cpu"
   compute_type: "int8"
