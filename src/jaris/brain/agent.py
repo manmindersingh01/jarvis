@@ -13,6 +13,7 @@ from claude_agent_sdk import (
     ResultMessage,
     StreamEvent,
 )
+from claude_agent_sdk.types import McpSdkServerConfig
 
 from jaris.config import JarisConfig
 
@@ -30,7 +31,11 @@ class JarisBrain:
         self._client: ClaudeSDKClient | None = None
         self._system_prompt: str = ""
 
-    async def start(self, system_prompt: str) -> None:
+    async def start(
+        self,
+        system_prompt: str,
+        mcp_servers: dict[str, McpSdkServerConfig] | None = None,
+    ) -> None:
         """Initialize the Claude Agent SDK client."""
         self._system_prompt = system_prompt
 
@@ -43,6 +48,7 @@ class JarisBrain:
             include_partial_messages=True,
             system_prompt=system_prompt,
             cwd=str(self.config.project_dir),
+            mcp_servers=mcp_servers or {},
         )
 
         self._client = ClaudeSDKClient(options=options)

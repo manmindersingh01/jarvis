@@ -18,6 +18,7 @@ from jaris.memory.conversation import ConversationMemory
 from jaris.memory.knowledge import KnowledgeBase
 from jaris.memory.patterns import PatternTracker
 from jaris.memory.store import VectorStore
+from jaris.memory.tools import create_memory_server
 from jaris.stt.transcriber import Transcriber
 from jaris.tts.synthesizer import Synthesizer
 
@@ -63,9 +64,18 @@ class JarisPipeline:
         self.vector_store.load()
         self.knowledge.load()
 
-        # Start brain (async)
+        # Seed basic facts if knowledge base is empty
+        if not self.knowledge.get_facts():
+            self.knowledge.save_fact("personal", "name", "Manminder Singh", source="setup")
+            self.knowledge.save_fact("personal", "role", "Software Engineer", source="setup")
+            logger.info("Seeded initial knowledge base with user info")
+
+        # Create memory MCP server so Claude can save/recall memories
+        memory_server = create_memory_server(self.knowledge, self.vector_store)
+
+        # Start brain with memory tools
         system_prompt = build_system_prompt(user_name="Manminder")
-        await self.brain.start(system_prompt)
+        await self.brain.start(system_prompt, mcp_servers={"jaris-memory": memory_server})
 
         # Start audio capture
         await self.capture.start()
