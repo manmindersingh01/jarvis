@@ -39,12 +39,17 @@ class STTConfig:
 
 @dataclass
 class TTSConfig:
-    engine: str = "edge"  # "edge" (neural, free), "macos" (instant), "chatterbox" (voice clone)
-    edge_voice: str = "en-GB-RyanNeural"  # British male — JARVIS-like
-    macos_voice: str = "Daniel"  # fallback
+    engine: str = "azure"  # "azure", "edge" (free), "macos" (instant), "chatterbox" (voice clone)
+    # Azure OpenAI TTS
+    azure_endpoint: str = ""
+    azure_api_key: str = ""
+    azure_deployment: str = "tts"
+    azure_voice: str = "onyx"  # deep, authoritative — closest to JARVIS
+    azure_api_version: str = "2025-03-01-preview"
+    # Edge TTS (free fallback)
+    edge_voice: str = "en-GB-RyanNeural"
+    macos_voice: str = "Daniel"
     voice_reference: str = "data/voices/jarvis_reference.wav"
-    elevenlabs_api_key: str = ""
-    elevenlabs_voice_id: str = ""
 
 
 @dataclass
@@ -106,8 +111,11 @@ def load_config(config_path: str | Path | None = None) -> JarisConfig:
     config.tts.engine = os.environ.get(
         "JARIS_TTS_ENGINE", config.tts.engine
     )
-    config.tts.elevenlabs_api_key = os.environ.get(
-        "ELEVENLABS_API_KEY", config.tts.elevenlabs_api_key
+    config.tts.azure_endpoint = os.environ.get(
+        "AZURE_OPENAI_ENDPOINT", config.tts.azure_endpoint
+    )
+    config.tts.azure_api_key = os.environ.get(
+        "AZURE_OPENAI_API_KEY", config.tts.azure_api_key
     )
 
     config.project_dir = config_path.parent

@@ -1,4 +1,4 @@
-"""Text-to-speech synthesis — edge-tts (default), macOS native, or Chatterbox."""
+"""Text-to-speech synthesis — Azure OpenAI, edge-tts, macOS native, or Chatterbox."""
 
 from __future__ import annotations
 
@@ -16,14 +16,16 @@ from jaris.config import TTSConfig
 
 logger = logging.getLogger(__name__)
 
+AZURE_TTS_SR = 24000  # Azure OpenAI TTS outputs 24kHz PCM
 EDGE_TTS_SR = 24000
 MACOS_TTS_SR = 22050
 CHATTERBOX_SR = 24000
 
 
 class Synthesizer:
-    """TTS with three engines:
-    - 'edge' (default): Microsoft neural TTS, free, no API key, great quality, ~500ms.
+    """TTS with four engines:
+    - 'azure' (default): Azure OpenAI TTS, onyx voice, ~500ms, streaming PCM.
+    - 'edge': Microsoft neural TTS, free, no API key, ~500ms.
     - 'macos': instant via macOS `say` command. Fast but robotic.
     - 'chatterbox': voice clone, slow (~15s per sentence on MacBook Air).
     """
@@ -32,10 +34,23 @@ class Synthesizer:
         self.config = config
         self._chatterbox_model = None
         self._voice_reference: str | None = None
-        self.sample_rate = EDGE_TTS_SR  # default
+        self._azure_client = None
+        self.sample_rate = AZURE_TTS_SR
 
     def load(self) -> None:
         """Load TTS engine."""
+        if self.config.engine == "azure":
+            self.sample_rate = AZURE_TTS_SR
+            if not self.config.azure_api_key or not self.config.azure_endpoint:
+                logger.warning("Azure TTS: missing endpoint or AZURE_OPENAI_API_KEY, falling back to edge-tts")
+                self.config.engine = "edge"
+                self.sample_rate = EDGE_TTS_SR
+                logger.info(f"Using edge-tts (voice: {self.config.edge_voice}) — free fallback")
+                return
+            # Lazy-init the client on first use
+            logger.info(f"Using Azure OpenAI TTS (voice: {self.config.azure_voice}, deployment: {self.config.azure_deployment})")
+            return
+
         if self.config.engine == "edge":
             self.sample_rate = EDGE_TTS_SR
             logger.info(f"Using edge-tts (voice: {self.config.edge_voice}) — neural TTS, free")
@@ -55,6 +70,17 @@ class Synthesizer:
         self.config.engine = "edge"
         self.sample_rate = EDGE_TTS_SR
 
+    def _get_azure_client(self):
+        """Lazy-init the Azure OpenAI async client."""
+        if self._azure_client is None:
+            from openai import AsyncAzureOpenAI
+            self._azure_client = AsyncAzureOpenAI(
+                azure_endpoint=self.config.azure_endpoint,
+                api_key=self.config.azure_api_key,
+                api_version=self.config.azure_api_version,
+            )
+        return self._azure_client
+
     def _load_chatterbox(self) -> None:
         import torch
         import perth
@@ -72,6 +98,30 @@ class Synthesizer:
         ref_path = Path(self.config.voice_reference)
         if ref_path.exists():
             self._voice_reference = str(ref_path)
+
+    async def _synthesize_azure(self, text: str) -> np.ndarray:
+        """Synthesize using Azure OpenAI TTS — PCM output, ~500ms."""
+        client = self._get_azure_client()
+
+        try:
+            response = await client.audio.speech.create(
+                model=self.config.azure_deployment,
+                voice=self.config.azure_voice,
+                input=text,
+                response_format="pcm",  # Raw 24kHz 16-bit signed LE
+            )
+
+            pcm_bytes = response.content
+
+            # Convert PCM (16-bit signed LE) to float32
+            pcm_array = np.frombuffer(pcm_bytes, dtype=np.int16)
+            audio = pcm_array.astype(np.float32) / 32768.0
+            self.sample_rate = AZURE_TTS_SR
+            return audio
+
+        except Exception as e:
+            logger.error(f"Azure TTS failed: {e}, falling back to edge-tts")
+            return await self._synthesize_edge(text)
 
     async def _synthesize_edge(self, text: str) -> np.ndarray:
         """Synthesize using edge-tts — great quality, free, ~500ms."""
@@ -138,11 +188,13 @@ class Synthesizer:
         Returns:
             Audio as float32 numpy array.
         """
-        if self.config.engine == "edge":
+        if self.config.engine == "azure":
+            return await self._synthesize_azure(text)
+        elif self.config.engine == "edge":
             return await self._synthesize_edge(text)
         elif self.config.engine == "macos":
             return await asyncio.to_thread(self._synthesize_macos, text)
         elif self.config.engine == "chatterbox":
             return await asyncio.to_thread(self._synthesize_chatterbox, text)
         else:
-            return await self._synthesize_edge(text)
+            return await self._synthesize_azure(text)

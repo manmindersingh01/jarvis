@@ -199,8 +199,10 @@ class JarisPipeline:
 
         try:
             full_response = ""
-            # Pre-fetch: start synthesizing sentence N+1 while playing sentence N
             pending_audio: asyncio.Task | None = None
+
+            # Mute mic while JARIS speaks to prevent self-capture
+            self.capture.mute()
 
             async for sentence in self.brain.think(text, memory_context=memory_context):
                 if not self._running:
@@ -211,14 +213,10 @@ class JarisPipeline:
                 full_response += sentence + " "
 
                 try:
-                    # If we have a pre-fetched audio from previous iteration, play it
-                    # while we synthesize the current sentence
                     if pending_audio is not None:
-                        # Wait for previous playback to finish
                         prev_audio = await pending_audio
                         await self.player.play(prev_audio, sample_rate=self.synthesizer.sample_rate)
 
-                    # Start synthesizing this sentence (will be played next iteration or below)
                     pending_audio = asyncio.create_task(self.synthesizer.synthesize(sentence))
 
                 except Exception as e:
@@ -233,17 +231,23 @@ class JarisPipeline:
                 except Exception as e:
                     logger.error(f"Final TTS/playback error: {e}")
 
+            # Unmute mic for follow-up listening
+            self.capture.unmute()
+
             # Record assistant response in memory
             if full_response.strip():
                 self.conversation.add_turn("assistant", full_response.strip())
 
         except Exception as e:
             logger.error(f"Brain error: {e}")
+            self.capture.mute()
             try:
                 fallback = "I'm sorry, I encountered an error. Please try again."
                 audio = await self.synthesizer.synthesize(fallback)
                 await self.player.play(audio, sample_rate=self.synthesizer.sample_rate)
             except Exception:
                 logger.error("Failed to speak fallback message")
+            finally:
+                self.capture.unmute()
 
         self._state = "idle"

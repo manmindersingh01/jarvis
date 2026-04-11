@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from asyncio import QueueEmpty, QueueFull
 import logging
 from collections import deque
 
@@ -32,6 +33,7 @@ class AudioCapture:
         self._loop: asyncio.AbstractEventLoop | None = None
         self._native_sr: int = 0
         self._resampler: soxr.ResampleStream | None = None
+        self._muted = False  # Mute during playback to prevent self-capture
         # Ring buffer: keep last 30 seconds of 16kHz audio
         target_frame_samples = config.frame_samples  # 1280 at 16kHz
         max_frames = int(30 * self.TARGET_SR / target_frame_samples)
@@ -64,11 +66,33 @@ class AudioCapture:
             self._loop.call_soon_threadsafe(self._enqueue_frame, resampled)
 
     def _enqueue_frame(self, frame: np.ndarray) -> None:
-        """Enqueue a frame, silently dropping if the queue is full."""
+        """Enqueue a frame, silently dropping if muted or queue full."""
+        if self._muted:
+            return  # Don't enqueue while JARIS is speaking
         try:
             self._frame_queue.put_nowait(frame)
-        except asyncio.QueueFull:
-            pass  # Drop frame — consumer is too slow
+        except QueueFull:
+            pass
+
+    def mute(self) -> None:
+        """Mute mic input — call before JARIS speaks to prevent self-capture."""
+        self._muted = True
+        # Drain any queued frames so stale audio doesn't get processed
+        while not self._frame_queue.empty():
+            try:
+                self._frame_queue.get_nowait()
+            except QueueEmpty:
+                break
+
+    def unmute(self) -> None:
+        """Unmute mic input — call after JARIS finishes speaking."""
+        # Drain again to discard any audio captured during the tail of playback
+        while not self._frame_queue.empty():
+            try:
+                self._frame_queue.get_nowait()
+            except QueueEmpty:
+                break
+        self._muted = False
 
     async def start(self) -> None:
         """Start the audio capture stream."""

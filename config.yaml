@@ -21,9 +21,14 @@ stt:
   compute_type: "int8"
 
 tts:
-  engine: "edge"  # "edge" (neural, free, best), "macos" (instant fallback), "chatterbox" (voice clone, slow)
-  edge_voice: "en-GB-RyanNeural"  # British male — JARVIS-like neural voice
-  macos_voice: "Daniel"  # fallback if edge-tts fails
+  engine: "azure"  # "azure" (best), "edge" (free fallback), "macos" (instant), "chatterbox" (voice clone)
+  azure_endpoint: "REDACTED_AZURE_ENDPOINT"
+  azure_deployment: "tts"
+  azure_voice: "onyx"  # deep, authoritative — closest to JARVIS
+  azure_api_version: "2025-03-01-preview"
+  # Set AZURE_OPENAI_API_KEY env var for the key
+  edge_voice: "en-GB-RyanNeural"  # free fallback
+  macos_voice: "Daniel"
   voice_reference: "data/voices/jarvis_reference.wav"
 
 memory:
