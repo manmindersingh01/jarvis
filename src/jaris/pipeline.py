@@ -25,9 +25,11 @@ from jaris.tts.synthesizer import Synthesizer
 logger = logging.getLogger(__name__)
 
 # How long to keep listening for follow-up after a response (seconds)
-FOLLOWUP_TIMEOUT = 5.0
+FOLLOWUP_TIMEOUT = 10.0
 # How long to wait for initial speech after wake word
-INITIAL_LISTEN_TIMEOUT = 8.0
+INITIAL_LISTEN_TIMEOUT = 10.0
+# Minimum audio duration to bother transcribing (skip noise/pops)
+MIN_AUDIO_SECONDS = 0.8
 
 
 class JarisPipeline:
@@ -153,7 +155,7 @@ class JarisPipeline:
             self._state = "listening"
             logger.info("Listening for follow-up...")
 
-    async def _listen_and_transcribe(self, timeout: float = 8.0) -> str | None:
+    async def _listen_and_transcribe(self, timeout: float = 10.0) -> str | None:
         """Listen for speech, detect end-of-speech, and transcribe."""
         self.vad.reset()
 
@@ -173,9 +175,23 @@ class JarisPipeline:
 
             speech_ended, audio = self.vad.process_frame(frame)
             if speech_ended and audio is not None:
+                duration = len(audio) / self.config.audio.sample_rate
+
+                # Skip very short captures — just noise/pops, not real speech
+                if duration < MIN_AUDIO_SECONDS:
+                    logger.debug(f"Skipping short audio ({duration:.1f}s < {MIN_AUDIO_SECONDS}s)")
+                    self.vad.reset()
+                    continue
+
                 self._state = "processing"
                 text = await self.transcriber.transcribe(audio)
-                return text.strip() if text else None
+                if text and text.strip():
+                    return text.strip()
+
+                # Empty transcription — keep listening, don't waste the timeout
+                logger.debug("Empty transcription, continuing to listen")
+                self.vad.reset()
+                continue
 
         return None
 
