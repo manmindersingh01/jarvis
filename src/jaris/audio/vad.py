@@ -64,14 +64,6 @@ class VoiceActivityDetector:
         if self._model is None:
             raise RuntimeError("VAD model not loaded. Call load() first.")
 
-        # Energy gate: reject very quiet audio (fan noise, distant sounds)
-        rms = np.sqrt(np.mean(frame ** 2))
-        if rms < 0.005:
-            # Too quiet to be direct speech — skip VAD entirely
-            if not self._speech_started:
-                self._pre_buffer.append(frame)
-            return False, None
-
         # Check if this frame contains speech
         chunk_size = 512
         frame_has_speech = False
@@ -81,7 +73,7 @@ class VoiceActivityDetector:
                 chunk = np.pad(chunk, (0, chunk_size - len(chunk)))
             tensor = torch.from_numpy(chunk).float()
             speech_prob = self._model(tensor, self.config.sample_rate).item()
-            if speech_prob > 0.5:  # Balanced: catches speech, filters most noise
+            if speech_prob > 0.4:
                 frame_has_speech = True
 
         if frame_has_speech:
