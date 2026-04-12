@@ -162,11 +162,7 @@ class Synthesizer:
             self._voice_reference = str(ref_path)
 
     async def _synthesize_azure(self, text: str) -> np.ndarray:
-        """Synthesize using Azure OpenAI TTS — PCM output via REST.
-
-        Uses the API speed parameter for pacing, plus light post-processing
-        to add natural pauses between sentences.
-        """
+        """Synthesize using Azure OpenAI TTS — straight PCM, no post-processing."""
         import aiohttp
 
         url = self._get_azure_url()
@@ -193,10 +189,6 @@ class Synthesizer:
             pcm_array = np.frombuffer(pcm_bytes, dtype=np.int16)
             audio = pcm_array.astype(np.float32) / 32768.0
             self.sample_rate = AZURE_TTS_SR
-
-            # Add natural pauses between sentences
-            audio = _add_sentence_pauses(audio, text, AZURE_TTS_SR, pause_ms=200)
-
             return audio
 
         except Exception as e:
