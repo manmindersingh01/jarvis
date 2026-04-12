@@ -1,0 +1,321 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - generic [ref=e3]:
+      - link "Google News" [ref=e7] [cursor=pointer]:
+        - /url: ./?hl=en-IN&gl=IN&ceid=IN%3Aen
+        - generic [ref=e9]: News
+      - generic [ref=e10]:
+        - search [ref=e12]:
+          - combobox "Search for topics, locations & sources" [ref=e19]
+          - button "Advanced search" [ref=e20] [cursor=pointer]:
+            - generic [ref=e21]:
+              - generic "Advanced search" [ref=e22]:
+                - img [ref=e23]
+              - tooltip [ref=e25]: Advanced search
+          - button "Search" [ref=e26] [cursor=pointer]:
+            - img [ref=e27]
+        - generic [ref=e30]:
+          - generic [ref=e35]:
+            - button "Help" [ref=e36] [cursor=pointer]:
+              - img [ref=e38]
+            - tooltip [ref=e40]: Help
+          - generic [ref=e45]:
+            - button "Settings" [ref=e46] [cursor=pointer]:
+              - img [ref=e48]
+            - tooltip [ref=e51]: Settings
+      - generic [ref=e53]:
+        - button "Google apps" [ref=e57] [cursor=pointer]:
+          - img [ref=e58]
+        - link "Sign in" [ref=e61] [cursor=pointer]:
+          - /url: https://accounts.google.com/ServiceLogin?passive=1209600&continue=https://news.google.com/home?hl%3Den-IN%26gl%3DIN%26ceid%3DIN:en&followup=https://news.google.com/home?hl%3Den-IN%26gl%3DIN%26ceid%3DIN:en&hl=en-IN&ec=GAZAqgM
+    - navigation [ref=e64]:
+      - tablist [ref=e65]:
+        - tab "Home" [selected] [ref=e66] [cursor=pointer]:
+          - tab "Home" [selected] [ref=e67]
+        - tab "For you" [ref=e68] [cursor=pointer]:
+          - tab "For you" [ref=e69]
+        - tab "Following" [ref=e70] [cursor=pointer]:
+          - tab "Following" [ref=e71]
+        - tab "News Showcase" [ref=e72] [cursor=pointer]:
+          - tab "News Showcase" [ref=e73]
+        - tab "India" [ref=e76] [cursor=pointer]:
+          - tab "India" [ref=e77]
+        - tab "World" [ref=e78] [cursor=pointer]:
+          - tab "World" [ref=e79]
+        - tab "Local" [ref=e80] [cursor=pointer]:
+          - tab "Local" [ref=e81]
+        - tab "Business" [ref=e82] [cursor=pointer]:
+          - tab "Business" [ref=e83]
+        - tab "Technology" [ref=e84] [cursor=pointer]:
+          - tab "Technology" [ref=e85]
+        - tab "Entertainment" [ref=e86] [cursor=pointer]:
+          - tab "Entertainment" [ref=e87]
+        - tab "Sports" [ref=e88] [cursor=pointer]:
+          - tab "Sports" [ref=e89]
+        - tab "Science" [ref=e90] [cursor=pointer]:
+          - tab "Science" [ref=e91]
+      - generic [ref=e95]:
+        - button "More" [ref=e96] [cursor=pointer]:
+          - img [ref=e98]
+        - tooltip [ref=e100]: More
+  - main [ref=e105]:
+    - generic [ref=e108]:
+      - generic [ref=e109]:
+        - generic [ref=e110]:
+          - heading "Your briefing" [level=1] [ref=e111]
+          - paragraph [ref=e112]: Sunday, 12 April
+        - generic [ref=e115]:
+          - generic [ref=e116]:
+            - generic [ref=e117]:
+              - generic [ref=e118]: Today
+              - img [ref=e119]
+              - generic [ref=e120]:
+                - generic [ref=e121]: 35°
+                - generic [ref=e122]: 23°
+            - generic [ref=e123]:
+              - generic [ref=e124]: Mon
+              - img [ref=e125]
+              - generic [ref=e126]:
+                - generic [ref=e127]: 36°
+                - generic [ref=e128]: 23°
+            - generic [ref=e129]:
+              - generic [ref=e130]: Tue
+              - img [ref=e131]
+              - generic [ref=e132]:
+                - generic [ref=e133]: 36°
+                - generic [ref=e134]: 22°
+            - generic [ref=e135]:
+              - generic [ref=e136]: Wed
+              - img [ref=e137]
+              - generic [ref=e138]:
+                - generic [ref=e139]: 36°
+                - generic [ref=e140]: 23°
+          - generic [ref=e141]:
+            - button "Expand to view forecast" [ref=e142] [cursor=pointer]:
+              - img [ref=e143]
+            - generic "Bengaluru, 33°C, sunny" [ref=e145]:
+              - img "sunny" [ref=e146]:
+                - img [ref=e148]
+              - generic [ref=e155]:
+                - generic [ref=e156]:
+                  - generic [ref=e157]: Bengaluru
+                  - button "Use precise location" [ref=e158] [cursor=pointer]:
+                    - img [ref=e159]
+                - generic [ref=e161]: 33°C
+                - link "Google Weather" [ref=e162] [cursor=pointer]:
+                  - /url: https://support.google.com/websearch/answer/13687874
+      - generic [ref=e164]:
+        - heading "Top stories" [level=3] [ref=e167]:
+          - link "Top stories" [ref=e168] [cursor=pointer]:
+            - /url: ./topics/CAAqKggKIiRDQkFTRlFvSUwyMHZNRFZxYUdjU0JXVnVMVWRDR2dKSlRpZ0FQAQ?hl=en-IN&gl=IN&ceid=IN%3Aen
+            - text: Top stories
+            - img [ref=e169]
+        - generic [ref=e174]:
+          - link "Vice President JD Vance leads US delegation in Iran talks" [ref=e176] [cursor=pointer]:
+            - /url: ./stories/CAAqNggKIjBDQklTSGpvSmMzUnZjbmt0TXpZd1NoRUtEd2ptOUxidUVCSFFVanQ0dy1xWmJDZ0FQAQ?hl=en-IN&gl=IN&ceid=IN%3Aen
+            - text: Vice President JD Vance leads US delegation in Iran talks chevron_right
+          - generic [ref=e177]:
+            - generic [ref=e178]:
+              - link [ref=e180] [cursor=pointer]:
+                - /url: ./read/CBMiogFBVV95cUxPN0d5ZmlhNUhEbU9PWFBkVlRKUi1lN3VsVmpJZDVvWGlpTEw0X0tNa25ZdGlZTUkyNDFadEFUWnpTU1RUZUUxRTdhejkwV0NfMEZDYXZZc3FQRFhVWkxoN1NkdEhuMzJOZjRfcTM0MUYtUHZzb29jaGhUTndHdWc1T1YzTjNSdlZJak1qam1McHVCSHAwR0tJMm43U21TaW9pMmc?hl=en-IN&gl=IN&ceid=IN%3Aen
+              - figure [ref=e181]
+              - generic [ref=e182]:
+                - generic [ref=e185]: The Guardian
+                - generic [ref=e189]:
+                  - generic:
+                    - button "More - JD Vance and US delegation leave Pakistan after failing to reach deal with Iran" [ref=e190] [cursor=pointer]:
+                      - img [ref=e192]
+                    - tooltip [ref=e194]: More
+              - link "JD Vance and US delegation leave Pakistan after failing to reach deal with Iran - The Guardian - 2 hours ago" [ref=e195] [cursor=pointer]:
+                - /url: ./read/CBMiogFBVV95cUxPN0d5ZmlhNUhEbU9PWFBkVlRKUi1lN3VsVmpJZDVvWGlpTEw0X0tNa25ZdGlZTUkyNDFadEFUWnpTU1RUZUUxRTdhejkwV0NfMEZDYXZZc3FQRFhVWkxoN1NkdEhuMzJOZjRfcTM0MUYtUHZzb29jaGhUTndHdWc1T1YzTjNSdlZJak1qam1McHVCSHAwR0tJMm43U21TaW9pMmc?hl=en-IN&gl=IN&ceid=IN%3Aen
+                - text: JD Vance and US delegation leave Pakistan after failing to reach deal with Iran
+              - time [ref=e197]: 2 hours ago
+            - generic [ref=e198]:
+              - generic [ref=e199]:
+                - link [ref=e201] [cursor=pointer]:
+                  - /url: ./read/CBMi8wFBVV95cUxPeTZpTnVlTlFvT0tQUDl6eUpVYkI3YnB6eVFXeE5Ud0ViQVVVMGJPQWpCZmhXTVR1ZkdpUDlhek5rSmRRR1FuSnIzM0xiMFNNNVlBWnlmaENMTXE1UXh1T1RlR3ZUcFAyeFV0Y2hYamhER292WDF0cTg3akE0dVRWOW1WZUZZQm5sd3YwR000V1E1SkVwUjkxSzBmd3BJZEpqcnJNZGplcXYxVWxiaWZzX0ZqVV9WM01STENvMnc2aGNGNkQwWlZlc3Z0Q1BTaWZNV3NYTlJ0R3hCOWE5OWZPXzlmTjlHSElJSFN1TlBsU1VtVk0?hl=en-IN&gl=IN&ceid=IN%3Aen
+                - generic [ref=e202]:
+                  - generic [ref=e205]: NDTV
+                  - generic [ref=e209]:
+                    - generic:
+                      - button "More - Why US-Iran Peace Talks Collapsed After 21 Hours Of Negotiations In Islamabad" [ref=e210] [cursor=pointer]:
+                        - img [ref=e212]
+                      - tooltip [ref=e214]: More
+                - link "Why US-Iran Peace Talks Collapsed After 21 Hours Of Negotiations In Islamabad - NDTV - 3 hours ago - By Aastha Ahuja" [ref=e215] [cursor=pointer]:
+                  - /url: ./read/CBMi8wFBVV95cUxPeTZpTnVlTlFvT0tQUDl6eUpVYkI3YnB6eVFXeE5Ud0ViQVVVMGJPQWpCZmhXTVR1ZkdpUDlhek5rSmRRR1FuSnIzM0xiMFNNNVlBWnlmaENMTXE1UXh1T1RlR3ZUcFAyeFV0Y2hYamhER292WDF0cTg3akE0dVRWOW1WZUZZQm5sd3YwR000V1E1SkVwUjkxSzBmd3BJZEpqcnJNZGplcXYxVWxiaWZzX0ZqVV9WM01STENvMnc2aGNGNkQwWlZlc3Z0Q1BTaWZNV3NYTlJ0R3hCOWE5OWZPXzlmTjlHSElJSFN1TlBsU1VtVk0?hl=en-IN&gl=IN&ceid=IN%3Aen
+                  - text: Why US-Iran Peace Talks Collapsed After 21 Hours Of Negotiations In Islamabad
+                - generic [ref=e216]:
+                  - time [ref=e217]: 3 hours ago
+                  - separator [ref=e218]
+                  - generic [ref=e219]: By Aastha Ahuja
+              - generic [ref=e220]:
+                - link [ref=e222] [cursor=pointer]:
+                  - /url: ./read/CBMirwJBVV95cUxQcHRoVDhweGhZTHRFc0N4dW5Tc3VVN3pTa050SU84WDdqUl9HMHlqRmZRdEpkZVBxZGRNSk9DV1dQSndqdm9LVHFTZHNDdlY2REs4QUV6am5aeUtERlBLRHZmbS04blZrUWFzWmlVaG9UX1hXcDJnbGdsUTdqZWRBSXI4VXMyckcxakNwQkNBNGdleFJFNk9HUE42VF9HamJpVThyLVF3YVFIRFZJYmRYU2llSkZyYVZnc3RwbUc5dno5X1VYRGRrdHlWWUNraUZtdVR3dGNsY2FOS0hLWUlqR0VFVWRVNTVuNDRCcUg0S3JPWk9kQWdycHlLNHVhbDVMOXdpU1RUYThpRHpxbWJ1VEVheGpiUEpYeGxISE9zUjdlUXBIcjA4eDREc0FVZzg?hl=en-IN&gl=IN&ceid=IN%3Aen
+                - generic [ref=e223]:
+                  - generic [ref=e226]: The Guardian
+                  - generic [ref=e230]:
+                    - generic:
+                      - 'button "More - Middle East crisis live: US and Iran fail to reach a deal after marathon peace talks in Pakistan" [ref=e231] [cursor=pointer]':
+                        - img [ref=e233]
+                      - tooltip [ref=e235]: More
+                - 'link "Middle East crisis live: US and Iran fail to reach a deal after marathon peace talks in Pakistan - The Guardian - 18 minutes ago - By Imogen Dewey" [ref=e236] [cursor=pointer]':
+                  - /url: ./read/CBMirwJBVV95cUxQcHRoVDhweGhZTHRFc0N4dW5Tc3VVN3pTa050SU84WDdqUl9HMHlqRmZRdEpkZVBxZGRNSk9DV1dQSndqdm9LVHFTZHNDdlY2REs4QUV6am5aeUtERlBLRHZmbS04blZrUWFzWmlVaG9UX1hXcDJnbGdsUTdqZWRBSXI4VXMyckcxakNwQkNBNGdleFJFNk9HUE42VF9HamJpVThyLVF3YVFIRFZJYmRYU2llSkZyYVZnc3RwbUc5dno5X1VYRGRrdHlWWUNraUZtdVR3dGNsY2FOS0hLWUlqR0VFVWRVNTVuNDRCcUg0S3JPWk9kQWdycHlLNHVhbDVMOXdpU1RUYThpRHpxbWJ1VEVheGpiUEpYeGxISE9zUjdlUXBIcjA4eDREc0FVZzg?hl=en-IN&gl=IN&ceid=IN%3Aen
+                  - text: "Middle East crisis live: US and Iran fail to reach a deal after marathon peace talks in Pakistan"
+                - generic [ref=e237]:
+                  - time [ref=e238]: 18 minutes ago
+                  - separator [ref=e239]
+                  - generic [ref=e240]: By Imogen Dewey
+              - generic [ref=e241]:
+                - link [ref=e243] [cursor=pointer]:
+                  - /url: ./read/CBMi0AFBVV95cUxPOGJPd1NuWWxRanEtd2VnRVd3QnVRbUlSaDE1Q2RpMk1qXzNLY1M5ZDJlU0JiTU84UnhVOHU4NjJBM0hEVGpVYW9xZ0pIZ3VMYWZ3Qm5qODIza19fRjRNSHlZelM2T1Roa2d4SDlzb3AtRmwxUzd3dUpxbHJxS0JzWWliYWoxYmw5MndfaS1sRURfUjZxTzU2TFVQUkNnSlUyQ000akJxaEM1VDNPUHVyQlo5Q2VXekNlUldvSnhoRUNKc1JYNVVOOWE1U0NBZE5v?hl=en-IN&gl=IN&ceid=IN%3Aen
+                - generic [ref=e244]:
+                  - generic [ref=e247]: India Today
+                  - generic [ref=e251]:
+                    - generic:
+                      - 'button "More - We''re returning without a deal: JD Vance on truce talks with Iran in Islamabad" [ref=e252] [cursor=pointer]':
+                        - img [ref=e254]
+                      - tooltip [ref=e256]: More
+                - 'link "We''re returning without a deal: JD Vance on truce talks with Iran in Islamabad - India Today - 4 hours ago - By Akash Chatterjee" [ref=e257] [cursor=pointer]':
+                  - /url: ./read/CBMi0AFBVV95cUxPOGJPd1NuWWxRanEtd2VnRVd3QnVRbUlSaDE1Q2RpMk1qXzNLY1M5ZDJlU0JiTU84UnhVOHU4NjJBM0hEVGpVYW9xZ0pIZ3VMYWZ3Qm5qODIza19fRjRNSHlZelM2T1Roa2d4SDlzb3AtRmwxUzd3dUpxbHJxS0JzWWliYWoxYmw5MndfaS1sRURfUjZxTzU2TFVQUkNnSlUyQ000akJxaEM1VDNPUHVyQlo5Q2VXekNlUldvSnhoRUNKc1JYNVVOOWE1U0NBZE5v?hl=en-IN&gl=IN&ceid=IN%3Aen
+                  - text: "We're returning without a deal: JD Vance on truce talks with Iran in Islamabad"
+                - generic [ref=e258]:
+                  - time [ref=e259]: 4 hours ago
+                  - separator [ref=e260]
+                  - generic [ref=e261]: By Akash Chatterjee
+          - link "See more headlines and perspectives - Vice President JD Vance leads US delegation in Iran talks" [ref=e264] [cursor=pointer]:
+            - /url: ./stories/CAAqNggKIjBDQklTSGpvSmMzUnZjbmt0TXpZd1NoRUtEd2ptOUxidUVCSFFVanQ0dy1xWmJDZ0FQAQ?hl=en-IN&gl=IN&ceid=IN%3Aen
+            - img [ref=e265]
+            - generic [ref=e267]: See more headlines and perspectives
+        - generic [ref=e271]:
+          - link "Telangana government officials release 2026 intermediate exam results" [ref=e273] [cursor=pointer]:
+            - /url: ./stories/CAAqNggKIjBDQklTSGpvSmMzUnZjbmt0TXpZd1NoRUtEd2kyLUtfa0VCRVBfR013MF83ajN5Z0FQAQ?hl=en-IN&gl=IN&ceid=IN%3Aen
+            - text: Telangana government officials release 2026 intermediate exam results chevron_right
+          - generic [ref=e274]:
+            - generic [ref=e275]:
+              - link [ref=e277] [cursor=pointer]:
+                - /url: ./read/CBMimgJBVV95cUxNNVEwYWZOcVhSamtqN2VURnJOOUZiWGVNVUs1eFpYTl9fbWViR1BYX1VLN2hnbldzcWgxaDlqaWJCWDlUQjdpUzE1RHN1Vmg2MXNhTW11YkZXeEtUZjRYOXpNeVItaThfYnZyZUJta0pnY3dOU3cwaU1vNFI2OEZOR3M4SlVRYTZRZFNJQ2QyOWdxVkg5OUdKalBLU3hHN0tHVEFfVE10akMtNEFpV1UwcU9wcVhmd2RHVXVyZ0dQbGpfQm0tTDROMW9WSG1oNThTSVd6VkVTekhjV3pvaElEZ2NUbjdUSTdjMkxxYjN5aE4wUFJEVVFtcGMwNGhEb1lPdl90Wm9pU2NqUWJmTjlBZW15aDNtUEtZd2c?hl=en-IN&gl=IN&ceid=IN%3Aen
+              - figure [ref=e278]
+              - generic [ref=e279]:
+                - generic [ref=e282]: NDTV
+                - generic [ref=e286]:
+                  - generic:
+                    - 'button "More - TSBIE-TS Inter Results 2026 (OUT) Live Updates: 1st, 2nd Year Result, Marks Memo Out, Download Link Here" [ref=e287] [cursor=pointer]':
+                      - img [ref=e289]
+                    - tooltip [ref=e291]: More
+              - 'link "TSBIE-TS Inter Results 2026 (OUT) Live Updates: 1st, 2nd Year Result, Marks Memo Out, Download Link Here - NDTV - 38 minutes ago - By Sahil Behl" [ref=e292] [cursor=pointer]':
+                - /url: ./read/CBMimgJBVV95cUxNNVEwYWZOcVhSamtqN2VURnJOOUZiWGVNVUs1eFpYTl9fbWViR1BYX1VLN2hnbldzcWgxaDlqaWJCWDlUQjdpUzE1RHN1Vmg2MXNhTW11YkZXeEtUZjRYOXpNeVItaThfYnZyZUJta0pnY3dOU3cwaU1vNFI2OEZOR3M4SlVRYTZRZFNJQ2QyOWdxVkg5OUdKalBLU3hHN0tHVEFfVE10akMtNEFpV1UwcU9wcVhmd2RHVXVyZ0dQbGpfQm0tTDROMW9WSG1oNThTSVd6VkVTekhjV3pvaElEZ2NUbjdUSTdjMkxxYjN5aE4wUFJEVVFtcGMwNGhEb1lPdl90Wm9pU2NqUWJmTjlBZW15aDNtUEtZd2c?hl=en-IN&gl=IN&ceid=IN%3Aen
+                - text: "TSBIE-TS Inter Results 2026 (OUT) Live Updates: 1st, 2nd Year Result, Marks Memo Out, Download Link Here"
+              - generic [ref=e293]:
+                - time [ref=e294]: 38 minutes ago
+                - separator [ref=e295]
+                - generic [ref=e296]: By Sahil Behl
+            - generic [ref=e297]:
+              - generic [ref=e298]:
+                - link [ref=e300] [cursor=pointer]:
+                  - /url: ./read/CBMimgJBVV95cUxQbzNYV1F6Q3ZtcHlYYVJQcFhTc3ZsTHhVRGZFLVFGVDVPV29qQkpISWxqQXRfVjRsUnpMMW5FcTJLeUxGMHhXLTlFbDc3QXY4dFJuNk9OZ2tvOW5udjBtOEJqRURWRlJydjlWMXc0YkVNU2lCLUFqd2gyX2l2bldqQWc0VnBIS2NidWtaTFVXRXJGaDZJY2pwVEUyS25Hc2R4NS1ORmdrbHllNzdTanQtNzhkMzR2eFI4M3lQWEt2a3BkMnRuRmRUR2Q1cTg5ZUoxN09ZM0FZRUpsUU9Xald4bzlFN3lVdXl5R2RvajdXTXp1UXJKeXBqdGZ1SG5mNExzUlA4Y1NjYU9UYlJRemVGNGFMbE9OaVdDaVHSAaICQVVfeXFMTmQtLWhUR2kwaHQ1QkR2OXpMWHNobUtCZEdqU09qM2RhZ1dOSmhzdlVmZFUxdHBSckE4dkFiaTJtOWx6TmhLV0ZKNnVuSlZvMWdHRTdKT1dDZU9rTzVaY01MMVZORnZtelVXOE9vZ1BDejdaVXFELXNVSFNQV05rNEJJckJSN1RRM2hqUGdVRVI4ZXM5Mndpd2szZ0M4b0trbnVTZU1XcVlQYllyQ0tGOFlPeWxlc1lVdUphUC0tOHA5bWgxM2l1V20zS3NZejVhdmJBUmFoR3NvWmRBUk5vUURfTHJiX250eGF5b1NnMG5raHVnd2RfNlg5ZkZrN2k2LUxMdzN2dVBQT0Mybk13dXdBMTg3NFZUU0ZNb2Jla1c0SGc?hl=en-IN&gl=IN&ceid=IN%3Aen
+                - generic [ref=e301]:
+                  - generic [ref=e304]: NDTV
+                  - generic [ref=e308]:
+                    - generic:
+                      - button "More - Telangana TS Inter Result Declared For 1st And 2nd Year, Download Directly Here" [ref=e309] [cursor=pointer]:
+                        - img [ref=e311]
+                      - tooltip [ref=e313]: More
+                - link "Telangana TS Inter Result Declared For 1st And 2nd Year, Download Directly Here - NDTV - 48 minutes ago - By Sahil Behl" [ref=e314] [cursor=pointer]:
+                  - /url: ./read/CBMimgJBVV95cUxQbzNYV1F6Q3ZtcHlYYVJQcFhTc3ZsTHhVRGZFLVFGVDVPV29qQkpISWxqQXRfVjRsUnpMMW5FcTJLeUxGMHhXLTlFbDc3QXY4dFJuNk9OZ2tvOW5udjBtOEJqRURWRlJydjlWMXc0YkVNU2lCLUFqd2gyX2l2bldqQWc0VnBIS2NidWtaTFVXRXJGaDZJY2pwVEUyS25Hc2R4NS1ORmdrbHllNzdTanQtNzhkMzR2eFI4M3lQWEt2a3BkMnRuRmRUR2Q1cTg5ZUoxN09ZM0FZRUpsUU9Xald4bzlFN3lVdXl5R2RvajdXTXp1UXJKeXBqdGZ1SG5mNExzUlA4Y1NjYU9UYlJRemVGNGFMbE9OaVdDaVHSAaICQVVfeXFMTmQtLWhUR2kwaHQ1QkR2OXpMWHNobUtCZEdqU09qM2RhZ1dOSmhzdlVmZFUxdHBSckE4dkFiaTJtOWx6TmhLV0ZKNnVuSlZvMWdHRTdKT1dDZU9rTzVaY01MMVZORnZtelVXOE9vZ1BDejdaVXFELXNVSFNQV05rNEJJckJSN1RRM2hqUGdVRVI4ZXM5Mndpd2szZ0M4b0trbnVTZU1XcVlQYllyQ0tGOFlPeWxlc1lVdUphUC0tOHA5bWgxM2l1V20zS3NZejVhdmJBUmFoR3NvWmRBUk5vUURfTHJiX250eGF5b1NnMG5raHVnd2RfNlg5ZkZrN2k2LUxMdzN2dVBQT0Mybk13dXdBMTg3NFZUU0ZNb2Jla1c0SGc?hl=en-IN&gl=IN&ceid=IN%3Aen
+                  - text: Telangana TS Inter Result Declared For 1st And 2nd Year, Download Directly Here
+                - generic [ref=e315]:
+                  - time [ref=e316]: 48 minutes ago
+                  - separator [ref=e317]
+                  - generic [ref=e318]: By Sahil Behl
+              - generic [ref=e319]:
+                - link [ref=e321] [cursor=pointer]:
+                  - /url: ./read/CBMi4wFBVV95cUxQbUNNc0FzZFhWNUZXUDVHT3ZIby10Yl9vYXpnUnN5WWJobGc2a1RtcTdBdjN6SHMwWU1hV2N2eEsyNDhBcFVPMmVJSUNISjRaTjZ1Tk5xRVhiak54d2tPYWk1bHVnR19jQ0tKclIwMWRocENTNlR6Mkl3VTVMSjV4ZGplNlotS3NkTlM3ZnNUVm1GaUhRZE1oWUljVk83Tkc0dU5KQUx1WEY0S0lydzAxb05YUEpyd2Z6NkFnRVoyUGxNb0lJenJ5alpvUHhwXy1jLWdEakJsZzRCYmlsREc5clJtVQ?hl=en-IN&gl=IN&ceid=IN%3Aen
+                - generic [ref=e322]:
+                  - generic [ref=e325]: The Indian Express
+                  - generic [ref=e329]:
+                    - generic:
+                      - button "More - Telangana Board IPE Results 2026 declared" [ref=e330] [cursor=pointer]:
+                        - img [ref=e332]
+                      - tooltip [ref=e334]: More
+                - link "Telangana Board IPE Results 2026 declared - The Indian Express - 42 minutes ago" [ref=e335] [cursor=pointer]:
+                  - /url: ./read/CBMi4wFBVV95cUxQbUNNc0FzZFhWNUZXUDVHT3ZIby10Yl9vYXpnUnN5WWJobGc2a1RtcTdBdjN6SHMwWU1hV2N2eEsyNDhBcFVPMmVJSUNISjRaTjZ1Tk5xRVhiak54d2tPYWk1bHVnR19jQ0tKclIwMWRocENTNlR6Mkl3VTVMSjV4ZGplNlotS3NkTlM3ZnNUVm1GaUhRZE1oWUljVk83Tkc0dU5KQUx1WEY0S0lydzAxb05YUEpyd2Z6NkFnRVoyUGxNb0lJenJ5alpvUHhwXy1jLWdEakJsZzRCYmlsREc5clJtVQ?hl=en-IN&gl=IN&ceid=IN%3Aen
+                  - text: Telangana Board IPE Results 2026 declared
+                - time [ref=e337]: 42 minutes ago
+              - generic [ref=e338]:
+                - link [ref=e340] [cursor=pointer]:
+                  - /url: ./read/CBMi9gFBVV95cUxNU3dXOU51a0pLT0JKUjV6ejVhUGQ4TVRJRlU2b1BJb3A5S0lWU0xYREJYQUlCdUNWSmNUcWt1Z2NwWmZNM1VoMUQyU0JCU1VmeDNXeW14WjR2UTZRcE5Yc1pzNkpDallUal9OaTQ1RTRYVnRMMVdmNy1NaHhKMWZBMmxTdHBqenFudEVPb0pGVDBkQWtxb3BJSXllQllHeDlKeXB4R0dUS0tGVWJVZndiVW5NV21fbmJPR1VoX28wZmExa3RrOVJramZuM0VaZUVndHh6RnlUU2FNU0FTSUktSWRSNEgwRl9KelkzSWJ5dmxwY2QxRUE?hl=en-IN&gl=IN&ceid=IN%3Aen
+                - generic [ref=e341]:
+                  - generic [ref=e344]: The Times of India
+                  - generic [ref=e348]:
+                    - generic:
+                      - 'button "More - TS Inter results 2026 declared: Direct link to check TSBIE 1st, 2nd year marks memo here" [ref=e349] [cursor=pointer]':
+                        - img [ref=e351]
+                      - tooltip [ref=e353]: More
+                - 'link "TS Inter results 2026 declared: Direct link to check TSBIE 1st, 2nd year marks memo here - The Times of India - 32 minutes ago" [ref=e354] [cursor=pointer]':
+                  - /url: ./read/CBMi9gFBVV95cUxNU3dXOU51a0pLT0JKUjV6ejVhUGQ4TVRJRlU2b1BJb3A5S0lWU0xYREJYQUlCdUNWSmNUcWt1Z2NwWmZNM1VoMUQyU0JCU1VmeDNXeW14WjR2UTZRcE5Yc1pzNkpDallUal9OaTQ1RTRYVnRMMVdmNy1NaHhKMWZBMmxTdHBqenFudEVPb0pGVDBkQWtxb3BJSXllQllHeDlKeXB4R0dUS0tGVWJVZndiVW5NV21fbmJPR1VoX28wZmExa3RrOVJramZuM0VaZUVndHh6RnlUU2FNU0FTSUktSWRSNEgwRl9KelkzSWJ5dmxwY2QxRUE?hl=en-IN&gl=IN&ceid=IN%3Aen
+                  - text: "TS Inter results 2026 declared: Direct link to check TSBIE 1st, 2nd year marks memo here"
+                - time [ref=e356]: 32 minutes ago
+          - link "See more headlines and perspectives - Telangana government officials release 2026 intermediate exam results" [ref=e359] [cursor=pointer]:
+            - /url: ./stories/CAAqNggKIjBDQklTSGpvSmMzUnZjbmt0TXpZd1NoRUtEd2kyLUtfa0VCRVBfR013MF83ajN5Z0FQAQ?hl=en-IN&gl=IN&ceid=IN%3Aen
+            - img [ref=e360]
+            - generic [ref=e362]: See more headlines and perspectives
+        - generic [ref=e366]:
+          - generic [ref=e367]:
+            - link [ref=e369] [cursor=pointer]:
+              - /url: ./read/CBMijAJBVV95cUxObkk0ck1jUmlwOG9vbmNIQVdNTHkwM2lNQ1NfVl9ubDUyNWFKTmkybHZISHVkd2VYakwyT3B0Y1JjUHNEbF9NaUd2STQyYzJNV1pTeDNIcFo0MFFOTDB4cDBxWjFuNUlCbUdPRUxhVklwb1NyVjBfRDVjNG1XZDRJQzMxZktCeURiUXFJSVRTLXhXODRpcG5XbHk2TEU2RXdLV0l4cXhkOGl6RW5jRDVRY1ZxS1FEeVNoRWN3eERHSEJ3d1N4aG9PelFYLVVHZFdtcmRpN216RnlSSVBvaW1RanR2R0JmYUR4U3B0OEg0X1NoS2lmdjBLYjNJTUJyWGpZODBYMk9aX0RZXzJ3?hl=en-IN&gl=IN&ceid=IN%3Aen
+            - generic [ref=e371]:
+              - generic [ref=e372]:
+                - generic [ref=e375]: WION
+                - generic [ref=e379]:
+                  - generic:
+                    - 'button "More - ''Any attempt by...'': Iran issues BIG warning after 2 US warships ''transit Strait of Hormuz'' amid ongoing talks" [ref=e380] [cursor=pointer]':
+                      - img [ref=e382]
+                    - tooltip [ref=e384]: More
+              - 'link "''Any attempt by...'': Iran issues BIG warning after 2 US warships ''transit Strait of Hormuz'' amid ongoing talks - WION - 8 hours ago - By Navashree Nandini" [ref=e385] [cursor=pointer]':
+                - /url: ./read/CBMijAJBVV95cUxObkk0ck1jUmlwOG9vbmNIQVdNTHkwM2lNQ1NfVl9ubDUyNWFKTmkybHZISHVkd2VYakwyT3B0Y1JjUHNEbF9NaUd2STQyYzJNV1pTeDNIcFo0MFFOTDB4cDBxWjFuNUlCbUdPRUxhVklwb1NyVjBfRDVjNG1XZDRJQzMxZktCeURiUXFJSVRTLXhXODRpcG5XbHk2TEU2RXdLV0l4cXhkOGl6RW5jRDVRY1ZxS1FEeVNoRWN3eERHSEJ3d1N4aG9PelFYLVVHZFdtcmRpN216RnlSSVBvaW1RanR2R0JmYUR4U3B0OEg0X1NoS2lmdjBLYjNJTUJyWGpZODBYMk9aX0RZXzJ3?hl=en-IN&gl=IN&ceid=IN%3Aen
+                - text: "'Any attempt by...': Iran issues BIG warning after 2 US warships 'transit Strait of Hormuz' amid ongoing talks"
+            - figure [ref=e386]
+          - generic [ref=e387]:
+            - time [ref=e388]: 8 hours ago
+            - separator [ref=e389]
+            - generic [ref=e390]: By Navashree Nandini
+            - 'link "See more headlines and perspectives - ''Any attempt by...'': Iran issues BIG warning after 2 US warships ''transit Strait of Hormuz'' amid ongoing talks" [ref=e391] [cursor=pointer]':
+              - /url: ./stories/CAAqNggKIjBDQklTSGpvSmMzUnZjbmt0TXpZd1NoRUtEd2lpa2U3d0VCR3VUVEV4Y2ZYLUpTZ0FQAQ?hl=en-IN&gl=IN&ceid=IN%3Aen
+              - img [ref=e392]
+              - generic [ref=e394]: See more
+        - generic [ref=e398]:
+          - generic [ref=e399]:
+            - link [ref=e401] [cursor=pointer]:
+              - /url: ./read/CBMixAFBVV95cUxORjZLVGtGVEFoVl9QYk9aeTAyaTNjQTZuTUpCZHNJTTYwOS03Q2MweGZfRGRWalpzN0s3V3BILVJJYUdPU1B0cWdLblNrUUVJVTNmeDZWaEg5MlpwNkkwTkQ0d2tjUFp6ckhoQzNMYzZZSDBCWnV3VEVQNkM3OFUzMkhQUG5UT2t1VEZub0tzaGtHeDE1d3lVZHBrYXlscmotdFRBWjlZVWdmV1JYMFl6SzJwOG5WRmRuWTdoemJDWnhjVC0x0gHMAUFVX3lxTE5STTZlb2Q5ZHROUVNUN2J1VS1ucG9vV2lxejlSRXBVNUdXQlFGdFpxU2dBSDVmTmtfOXJnbXZTMVlISzVkSWVpT3RiM0NoRHVXME55NWMwMk1OZ295T09PNF9TOV9FZ2Z4dE1sTG91cEpieW4yaElaa0puWUo5SDZUWFRyQWFIX0dqaDJmam9tWkg0RGdFdFA4SEFzZUhqSS1yYnQ1djZyN2kxdEh6U2NURVlKOU9GTFdiNlhSb0RMYkEzM0hYcGlmS3hoSQ?hl=en-IN&gl=IN&ceid=IN%3Aen
+            - generic [ref=e403]:
+              - generic [ref=e404]:
+                - generic [ref=e407]: NDTV
+                - generic [ref=e411]:
+                  - generic:
+                    - 'button "More - \"Iran Threatened Us, Now Fighting To Survive\": Netanyahu As Peace Talks Fail" [ref=e412] [cursor=pointer]':
+                      - img [ref=e414]
+                    - tooltip [ref=e416]: More
+              - 'link "\"Iran Threatened Us, Now Fighting To Survive\": Netanyahu As Peace Talks Fail - NDTV - 1 hour ago - By Srishti Kapoor" [ref=e417] [cursor=pointer]':
+                - /url: ./read/CBMixAFBVV95cUxORjZLVGtGVEFoVl9QYk9aeTAyaTNjQTZuTUpCZHNJTTYwOS03Q2MweGZfRGRWalpzN0s3V3BILVJJYUdPU1B0cWdLblNrUUVJVTNmeDZWaEg5MlpwNkkwTkQ0d2tjUFp6ckhoQzNMYzZZSDBCWnV3VEVQNkM3OFUzMkhQUG5UT2t1VEZub0tzaGtHeDE1d3lVZHBrYXlscmotdFRBWjlZVWdmV1JYMFl6SzJwOG5WRmRuWTdoemJDWnhjVC0x0gHMAUFVX3lxTE5STTZlb2Q5ZHROUVNUN2J1VS1ucG9vV2lxejlSRXBVNUdXQlFGdFpxU2dBSDVmTmtfOXJnbXZTMVlISzVkSWVpT3RiM0NoRHVXME55NWMwMk1OZ295T09PNF9TOV9FZ2Z4dE1sTG91cEpieW4yaElaa0puWUo5SDZUWFRyQWFIX0dqaDJmam9tWkg0RGdFdFA4SEFzZUhqSS1yYnQ1djZyN2kxdEh6U2NURVlKOU9GTFdiNlhSb0RMYkEzM0hYcGlmS3hoSQ?hl=en-IN&gl=IN&ceid=IN%3Aen
+                - text: "\"Iran Threatened Us, Now Fighting To Survive\": Netanyahu As Peace Talks Fail"
+            - figure [ref=e418]
+          - generic [ref=e419]:
+            - time [ref=e420]: 1 hour ago
+            - separator [ref=e421]
+            - generic [ref=e422]: By Srishti Kapoor
+            - 'link "See more headlines and perspectives - \"Iran Threatened Us, Now Fighting To Survive\": Netanyahu As Peace Talks Fail" [ref=e423] [cursor=pointer]':
+              - /url: ./stories/CAAqNggKIjBDQklTSGpvSmMzUnZjbmt0TXpZd1NoRUtEd2pDNnNMdkVCRjVBejFhcEZlRzhTZ0FQAQ?hl=en-IN&gl=IN&ceid=IN%3Aen
+              - img [ref=e424]
+              - generic [ref=e426]: See more
+      - generic [ref=e429]:
+        - generic [ref=e430]:
+          - heading "Local news" [level=3] [ref=e432]:
+            - link "Local news" [ref=e433] [cursor=pointer]:
+              - /url: ./topics/CAAqHAgKIhZDQklTQ2pvSWJHOWpZV3hmZGpJb0FBUAE?hl=en-IN&gl=IN&ceid=IN%3Aen
+              - text: Local news
+              - img [ref=e434]
+          - generic [ref=e438]:
+            - button "Manage local news" [ref=e439] [cursor=pointer]:
+              - img [ref=e440]
+            - tooltip [ref=e443]: Manage local news
+        - tablist [ref=e445]

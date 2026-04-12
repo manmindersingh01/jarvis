@@ -17,14 +17,23 @@ from jaris.config import JarisConfig
 
 logger = logging.getLogger(__name__)
 
-# Keyword lists for complexity classification
-_COMPLEX_KEYWORDS = [
-    "write", "code", "script", "analyze", "analysis", "plan", "design",
-    "build", "create a", "compare", "debug", "fix", "implement",
-    "explain how", "walk me through", "step by step", "detailed",
-    "review", "optimize", "refactor", "architecture",
+# Complex = user wants you to CREATE/BUILD/WRITE something (action phrases, not questions)
+_COMPLEX_PHRASES = [
+    "write a", "write me", "write code", "code a", "code for",
+    "build a", "build me", "create a", "create me",
+    "design a", "design me", "plan a", "plan me", "plan my week",
+    "make a plan", "make me a",
+    "analyze my", "analyze this", "analyze the",
+    "debug this", "debug my", "fix this", "fix my", "fix the bug",
+    "implement", "refactor", "optimize",
+    "compare these", "compare the",
+    "walk me through", "step by step", "in detail",
+    "write a script", "review my", "review this",
+    "explain in detail", "explain how to",
+    "architecture for",
 ]
 
+# Moderate = needs tools (web search, files, Spotify, system commands)
 _MODERATE_KEYWORDS = [
     "search", "find", "look up", "check the web", "google", "browse",
     "open", "run", "execute", "remember", "what do you know",
@@ -122,18 +131,24 @@ class JarisBrain:
         logger.info("Brain disconnected")
 
     def _classify_complexity(self, text: str) -> str:
-        """Classify query complexity -> 'simple', 'moderate', or 'complex'."""
+        """Classify query complexity → 'simple', 'moderate', or 'complex'.
+
+        Uses phrases (not single words) for complex to avoid false positives.
+        'What are my plans?' → simple (asking, not creating)
+        'Plan my week for me' → complex (creating something)
+        'Play some music' → moderate (needs Spotify tools)
+        """
         text_lower = text.lower()
 
-        # Complex: code, analysis, planning, multi-step
-        if any(kw in text_lower for kw in _COMPLEX_KEYWORDS):
+        # Complex: requires creating/building/writing — match PHRASES not words
+        if any(phrase in text_lower for phrase in _COMPLEX_PHRASES):
             return "complex"
 
-        # Moderate: needs tools (web, files, memory, system)
+        # Moderate: needs tools (web, files, Spotify, system)
         if any(kw in text_lower for kw in _MODERATE_KEYWORDS):
             return "moderate"
 
-        # Simple: everything else
+        # Simple: everything else (greetings, questions, casual chat)
         return "simple"
 
     async def think(self, user_input: str, memory_context: str = "") -> str:
