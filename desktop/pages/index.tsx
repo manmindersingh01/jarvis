@@ -5,8 +5,8 @@ import { useJarisSocket } from "../renderer/hooks/useJarisSocket";
 import Transcript from "../renderer/components/Transcript";
 import StatusBar from "../renderer/components/StatusBar";
 
-// Load the orb client-side only (needs WebGL / canvas)
-const VoicePoweredOrb = dynamic(
+// Load particles client-side only (needs canvas)
+const JarvisParticles = dynamic(
   () => import("../renderer/components/VoicePoweredOrb"),
   { ssr: false }
 );
@@ -26,29 +26,30 @@ export default function Home() {
         <title>JARIS</title>
       </Head>
 
-      <div className="w-full h-screen flex flex-col bg-[#0a0a0f] overflow-hidden select-none">
-        {/* Top drag handle + close button */}
+      <div className="w-full h-screen flex flex-col bg-transparent overflow-hidden select-none">
+        {/* Top drag handle — invisible, just for dragging + close button */}
         <div className="drag-handle flex items-center justify-between px-3 py-2 shrink-0">
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono tracking-[0.3em] text-[#2a2a4e] uppercase">
+            <span className="text-[9px] font-mono tracking-[0.3em] text-[#4fc3f7]/20 uppercase">
               JARIS
             </span>
             {greeting && (
-              <span className="text-[9px] font-mono text-[#1a1a2e]">
+              <span className="text-[8px] font-mono text-[#4fc3f7]/10">
                 {greeting.day} {greeting.time}
               </span>
             )}
           </div>
+          {/* Close button — barely visible, shows on hover */}
           <button
             onClick={handleClose}
-            className="no-drag w-6 h-6 flex items-center justify-center rounded hover:bg-[#1a1a2e] transition-colors group"
+            className="no-drag w-5 h-5 flex items-center justify-center rounded-full opacity-0 hover:opacity-100 transition-opacity duration-300 hover:bg-white/10 group"
             title="Close"
           >
             <svg
-              width="10"
-              height="10"
+              width="8"
+              height="8"
               viewBox="0 0 10 10"
-              className="text-[#334] group-hover:text-[#667] transition-colors"
+              className="text-[#4fc3f7]/60 group-hover:text-[#4fc3f7] transition-colors"
             >
               <line
                 x1="1"
@@ -72,21 +73,21 @@ export default function Home() {
           </button>
         </div>
 
-        {/* Orb area — 65% of remaining space */}
-        <div className="flex-[65] min-h-0 relative">
-          <VoicePoweredOrb state={state} />
+        {/* Particle area — draggable, fills most of the window */}
+        <div className="drag-handle flex-[70] min-h-0 relative">
+          <JarvisParticles state={state} />
         </div>
 
-        {/* Divider */}
-        <div className="h-px bg-gradient-to-r from-transparent via-[#1a1a2e] to-transparent mx-6" />
-
-        {/* Transcript area — 30% of remaining space */}
-        <div className="flex-[30] min-h-0 relative">
+        {/* Transcript area — semi-transparent dark bg at the bottom */}
+        <div
+          className="no-drag flex-[25] min-h-0 relative mx-3 mb-1 rounded-lg overflow-hidden backdrop-blur-sm"
+          style={{ background: "rgba(0, 0, 0, 0.4)" }}
+        >
           <Transcript conversation={conversation} />
         </div>
 
-        {/* Status bar */}
-        <div className="shrink-0 border-t border-[#111119]">
+        {/* Status bar — very bottom */}
+        <div className="no-drag shrink-0">
           <StatusBar state={state} connected={connected} />
         </div>
       </div>

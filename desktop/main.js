@@ -11,13 +11,15 @@ function createWindow() {
     transparent: true,
     resizable: true,
     alwaysOnTop: true,
-    backgroundColor: "#0a0a0f",
-    hasShadow: true,
+    backgroundColor: "#00000000",
+    hasShadow: false,
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
     },
   });
+
+  mainWindow.setIgnoreMouseEvents(false);
 
   // Load the Next.js dev server
   const devUrl = "http://localhost:3000";

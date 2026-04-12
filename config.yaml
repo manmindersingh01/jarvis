@@ -3,9 +3,9 @@
 # Override with environment variables: JARIS_CLAUDE_MODEL, JARIS_TTS_ENGINE, etc.
 
 claude:
-  model: "claude-sonnet-4-6"
-  max_turns_per_request: 3
-  max_budget_per_request: 0.30
+  model: "claude-sonnet-4-6"  # default model (used by config, sonnet tier)
+  max_turns_per_request: 5
+  max_budget_per_request: 0.50
 
 audio:
   sample_rate: 16000
