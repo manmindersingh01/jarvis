@@ -12,7 +12,7 @@ audio:
   channels: 1
   frame_duration_ms: 80
   wake_word_threshold: 0.3  # lower = triggers more easily (was 0.5, too strict)
-  silence_timeout_ms: 400  # end-of-speech detection — 400ms silence = done talking
+  silence_timeout_ms: 1200  # conversational pace — allows mid-thought pauses
 
 stt:
   model: "base.en"  # fast on Apple Silicon (~0.5s). Use "large-v3-turbo" for max accuracy

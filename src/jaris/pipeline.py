@@ -25,9 +25,10 @@ from jaris.tts.synthesizer import Synthesizer
 logger = logging.getLogger(__name__)
 
 # How long to keep listening for follow-up after a response (seconds)
-FOLLOWUP_TIMEOUT = 10.0
+# 30s = conversation stays alive through long pauses, thinking, etc.
+FOLLOWUP_TIMEOUT = 30.0
 # How long to wait for initial speech after wake word
-INITIAL_LISTEN_TIMEOUT = 10.0
+INITIAL_LISTEN_TIMEOUT = 15.0
 # Minimum audio duration to bother transcribing (skip noise/pops)
 MIN_AUDIO_SECONDS = 0.8
 
