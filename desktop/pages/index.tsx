@@ -26,30 +26,34 @@ export default function Home() {
         <title>JARIS</title>
       </Head>
 
-      <div className="w-full h-screen flex flex-col bg-transparent overflow-hidden select-none">
-        {/* Top drag handle — invisible, just for dragging + close button */}
-        <div className="drag-handle flex items-center justify-between px-3 py-2 shrink-0">
+      <div className="w-full h-screen flex flex-col bg-black/30 overflow-hidden select-none">
+        {/* Top drag handle — subtle gradient so user can see where to grab */}
+        <div
+          className="drag-handle flex items-center justify-between px-3 py-2 shrink-0"
+          style={{ background: "linear-gradient(to bottom, rgba(0,10,30,0.5), transparent)" }}
+        >
           <div className="flex items-center gap-2">
-            <span className="text-[9px] font-mono tracking-[0.3em] text-[#4fc3f7]/20 uppercase">
+            <span className="text-[10px] font-mono tracking-[0.3em] uppercase" style={{ color: "rgba(79,195,247,0.6)" }}>
               JARIS
             </span>
             {greeting && (
-              <span className="text-[8px] font-mono text-[#4fc3f7]/10">
+              <span className="text-[9px] font-mono" style={{ color: "rgba(79,195,247,0.35)" }}>
                 {greeting.day} {greeting.time}
               </span>
             )}
           </div>
-          {/* Close button — barely visible, shows on hover */}
+          {/* Close button — always visible */}
           <button
             onClick={handleClose}
-            className="no-drag w-5 h-5 flex items-center justify-center rounded-full opacity-0 hover:opacity-100 transition-opacity duration-300 hover:bg-white/10 group"
+            className="no-drag flex items-center justify-center rounded-full hover:bg-white/10 transition-colors duration-200"
+            style={{ width: 20, height: 20 }}
             title="Close"
           >
             <svg
-              width="8"
-              height="8"
+              width="10"
+              height="10"
               viewBox="0 0 10 10"
-              className="text-[#4fc3f7]/60 group-hover:text-[#4fc3f7] transition-colors"
+              className="text-white hover:text-[#4fc3f7] transition-colors"
             >
               <line
                 x1="1"
@@ -80,8 +84,8 @@ export default function Home() {
 
         {/* Transcript area — semi-transparent dark bg at the bottom */}
         <div
-          className="no-drag flex-[25] min-h-0 relative mx-3 mb-1 rounded-lg overflow-hidden backdrop-blur-sm"
-          style={{ background: "rgba(0, 0, 0, 0.4)" }}
+          className="no-drag flex-[25] min-h-0 relative mx-3 mb-1 rounded-lg overflow-hidden backdrop-blur-sm border-t"
+          style={{ background: "rgba(0, 10, 30, 0.7)", borderColor: "rgba(79,195,247,0.2)" }}
         >
           <Transcript conversation={conversation} />
         </div>

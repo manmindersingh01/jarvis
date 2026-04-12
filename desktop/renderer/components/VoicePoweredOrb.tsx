@@ -3,7 +3,7 @@ import type { JarisState } from "../hooks/useJarisSocket";
 import { AiLoader } from "./AiLoader";
 
 /* ── colour palette ─────────────────────────────────── */
-const COLORS = ["#4fc3f7", "#0288d1", "#01579b", "#4fc3f7", "#ffffff"];
+const COLORS = ["#4fc3f7", "#80d8ff", "#4fc3f7", "#80d8ff", "#ffffff"];
 
 function pickColor(): string {
   return COLORS[Math.floor(Math.random() * COLORS.length)];
@@ -40,7 +40,7 @@ interface Particle {
   life: number; // 0-1 used for wave timing in speaking
 }
 
-const PARTICLE_COUNT = 150;
+const PARTICLE_COUNT = 200;
 
 /* ── state config ───────────────────────────────────── */
 interface StateConfig {
@@ -58,42 +58,42 @@ const STATE_CONFIGS: Record<JarisState, StateConfig> = {
   idle: {
     centerGravity: 0.0,
     velocityScale: 0.3,
-    sizeMultiplier: 0.8,
-    opacityMultiplier: 0.5,
+    sizeMultiplier: 1.2,
+    opacityMultiplier: 0.8,
     orbitStrength: 0.0,
     burstStrength: 0.0,
     drawTrails: false,
-    glowSize: 4,
+    glowSize: 15,
   },
   listening: {
     centerGravity: 0.6,
     velocityScale: 0.5,
-    sizeMultiplier: 1.2,
-    opacityMultiplier: 0.9,
+    sizeMultiplier: 1.5,
+    opacityMultiplier: 1.0,
     orbitStrength: 0.0,
     burstStrength: 0.0,
     drawTrails: false,
-    glowSize: 8,
+    glowSize: 18,
   },
   processing: {
     centerGravity: 0.3,
     velocityScale: 1.5,
-    sizeMultiplier: 1.0,
+    sizeMultiplier: 1.3,
     opacityMultiplier: 1.0,
     orbitStrength: 1.0,
     burstStrength: 0.0,
     drawTrails: false,
-    glowSize: 10,
+    glowSize: 20,
   },
   speaking: {
     centerGravity: 0.1,
     velocityScale: 1.0,
-    sizeMultiplier: 1.1,
+    sizeMultiplier: 1.4,
     opacityMultiplier: 1.0,
     orbitStrength: 0.0,
     burstStrength: 1.0,
     drawTrails: true,
-    glowSize: 12,
+    glowSize: 20,
   },
 };
 
@@ -134,8 +134,8 @@ export default function JarvisParticles({ state, className }: JarvisParticlesPro
       const x = cx + Math.cos(angle) * radius;
       const y = cy + Math.sin(angle) * radius;
       const color = pickColor();
-      const baseSize = 1 + Math.random() * 3;
-      const baseOpacity = 0.2 + Math.random() * 0.8;
+      const baseSize = 2 + Math.random() * 4;
+      const baseOpacity = 0.6 + Math.random() * 0.3;
 
       particles.push({
         x,
@@ -221,6 +221,13 @@ export default function JarvisParticles({ state, className }: JarvisParticlesPro
 
       // Clear canvas (transparent)
       ctx.clearRect(0, 0, w, h);
+
+      // Subtle center background glow
+      const centerGlow = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.min(w, h) * 0.35);
+      centerGlow.addColorStop(0, "rgba(79, 195, 247, 0.08)");
+      centerGlow.addColorStop(1, "transparent");
+      ctx.fillStyle = centerGlow;
+      ctx.fillRect(0, 0, w, h);
 
       // Update burst timer for speaking waves
       burstTimerRef.current += dt;

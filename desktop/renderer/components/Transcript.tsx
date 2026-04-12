@@ -23,7 +23,7 @@ export default function Transcript({ conversation }: Props) {
   if (conversation.length === 0) {
     return (
       <div className="h-full flex items-center justify-center px-4">
-        <p className="text-[#4fc3f7]/30 text-xs text-center italic font-mono">
+        <p className="text-[#4fc3f7]/50 text-[12px] text-center italic font-mono">
           Awaiting input...
         </p>
       </div>
@@ -51,19 +51,19 @@ export default function Transcript({ conversation }: Props) {
           >
             {turn.role === "user" ? (
               <div className="flex gap-2">
-                <span className="text-[#4fc3f7]/50 text-[10px] font-mono shrink-0 mt-0.5">
+                <span className="text-[#6b7280] text-[10px] font-mono shrink-0 mt-0.5">
                   YOU
                 </span>
-                <p className="text-white/60 text-[11px] leading-relaxed font-light">
+                <p className="text-[#9ca3af] text-[12px] leading-relaxed font-light">
                   {turn.text}
                 </p>
               </div>
             ) : (
               <div className="flex gap-2">
-                <span className="text-[#4fc3f7] text-[10px] font-mono shrink-0 mt-0.5">
+                <span className="text-[#0288d1] text-[10px] font-mono shrink-0 mt-0.5">
                   JARIS
                 </span>
-                <p className="text-[#4fc3f7]/80 text-[11px] leading-relaxed font-light">
+                <p className="text-[#4fc3f7] text-[12px] leading-relaxed font-light">
                   {turn.text}
                 </p>
               </div>
