@@ -24,6 +24,26 @@ from jaris.tts.synthesizer import Synthesizer
 
 logger = logging.getLogger(__name__)
 
+import re
+
+def _clean_for_speech(text: str) -> str:
+    """Strip markdown, URLs, source references from text before TTS."""
+    # Remove markdown bold/italic
+    text = re.sub(r'\*+', '', text)
+    # Remove URLs
+    text = re.sub(r'https?://\S+', '', text)
+    # Remove [link](url) markdown links
+    text = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', text)
+    # Remove "Sources:" sections at the end
+    text = re.sub(r'\n*Sources?:.*$', '', text, flags=re.DOTALL | re.IGNORECASE)
+    # Remove bullet point markers
+    text = re.sub(r'^[\s]*[-•]\s*', '', text, flags=re.MULTILINE)
+    # Collapse multiple newlines into a space
+    text = re.sub(r'\n+', ' ', text)
+    # Collapse multiple spaces
+    text = re.sub(r' {2,}', ' ', text)
+    return text.strip()
+
 # How long to keep listening for follow-up after a response (seconds)
 # 30s = conversation stays alive through long pauses, thinking, etc.
 FOLLOWUP_TIMEOUT = 30.0
@@ -227,6 +247,8 @@ class JarisPipeline:
             if not full_response:
                 return
 
+            # Clean for speech — strip any markdown/URLs that slipped through
+            full_response = _clean_for_speech(full_response)
             logger.info(f"JARIS: {full_response}")
 
             # Single TTS call for the entire response — natural prosody, no gaps
