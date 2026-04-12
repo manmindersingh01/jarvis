@@ -21,6 +21,7 @@ from jaris.memory.store import VectorStore
 from jaris.memory.tools import create_memory_server
 from jaris.stt.transcriber import Transcriber
 from jaris.tts.synthesizer import Synthesizer
+from jaris.ui import websocket_server as ui_ws
 
 logger = logging.getLogger(__name__)
 
@@ -78,6 +79,11 @@ class JarisPipeline:
         self._running = False
         self._state: str = "idle"  # idle | listening | processing | speaking
 
+    async def _set_state(self, state: str) -> None:
+        """Update pipeline state and broadcast to UI clients."""
+        self._state = state
+        await ui_ws.broadcast_state(state)
+
     async def start(self) -> None:
         """Load all models and start the pipeline."""
         logger.info("Loading JARIS components...")
@@ -105,6 +111,9 @@ class JarisPipeline:
         system_prompt = build_system_prompt(user_name="Manminder")
         await self.brain.start(system_prompt, mcp_servers={"jaris-memory": memory_server})
 
+        # Start UI WebSocket server (non-blocking, desktop app connects here)
+        await ui_ws.start_server()
+
         # Start audio capture
         await self.capture.start()
 
@@ -115,6 +124,7 @@ class JarisPipeline:
     async def stop(self) -> None:
         """Stop the pipeline and clean up."""
         self._running = False
+        await ui_ws.stop_server()
         await self.capture.stop()
         await self.brain.stop()
         self.player.stop()
@@ -136,7 +146,7 @@ class JarisPipeline:
 
     async def _wake_word_loop(self) -> None:
         """Listen for wake word, then enter conversation mode."""
-        self._state = "idle"
+        await self._set_state("idle")
 
         # Wait for wake word
         while self._running:
@@ -144,7 +154,7 @@ class JarisPipeline:
             detected = await asyncio.to_thread(self.wake_word.process_frame, frame)
             if detected:
                 logger.info("Wake word detected — listening...")
-                self._state = "listening"
+                await self._set_state("listening")
                 break
 
         if not self._running:
@@ -168,12 +178,13 @@ class JarisPipeline:
 
             is_first_turn = False
             logger.info(f"User said: {text}")
+            await ui_ws.broadcast_user_text(text)
 
-            self._state = "processing"
+            await self._set_state("processing")
             await self._process_and_speak(text)
 
             # After speaking, keep listening for follow-up
-            self._state = "listening"
+            await self._set_state("listening")
             logger.info("Listening for follow-up...")
 
     async def _listen_and_transcribe(self, timeout: float = 10.0) -> str | None:
@@ -204,7 +215,7 @@ class JarisPipeline:
                     self.vad.reset()
                     continue
 
-                self._state = "processing"
+                await self._set_state("processing")
                 text = await self.transcriber.transcribe(audio)
                 if text and text.strip():
                     return text.strip()
@@ -218,7 +229,7 @@ class JarisPipeline:
 
     async def _process_and_speak(self, text: str) -> None:
         """Send text to Claude brain, synthesize full response, and play it."""
-        self._state = "processing"
+        await self._set_state("processing")
 
         # Record user turn in memory
         self.conversation.add_turn("user", text)
@@ -250,9 +261,10 @@ class JarisPipeline:
             # Clean for speech — strip any markdown/URLs that slipped through
             full_response = _clean_for_speech(full_response)
             logger.info(f"JARIS: {full_response}")
+            await ui_ws.broadcast_jaris_text(full_response)
 
             # Single TTS call for the entire response — natural prosody, no gaps
-            self._state = "speaking"
+            await self._set_state("speaking")
             self.capture.mute()
 
             try:
@@ -277,4 +289,4 @@ class JarisPipeline:
             finally:
                 self.capture.unmute()
 
-        self._state = "idle"
+        await self._set_state("idle")

@@ -28,3 +28,8 @@ config.local.yaml
 
 # Superpowers brainstorm
 .superpowers/
+
+# Desktop app build
+desktop/node_modules/
+desktop/.next/
+desktop/out/
