@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import io
 import logging
+import re
 import subprocess
 import tempfile
 from pathlib import Path
@@ -20,6 +21,70 @@ AZURE_TTS_SR = 24000  # Azure OpenAI TTS outputs 24kHz PCM
 EDGE_TTS_SR = 24000
 MACOS_TTS_SR = 22050
 CHATTERBOX_SR = 24000
+
+# Sentence boundary pattern for inserting natural pauses
+_SENTENCE_END = re.compile(r'(?<=[.!?;:—])\s+')
+
+
+def _slow_down_audio(audio: np.ndarray, rate: float, sr: int) -> np.ndarray:
+    """Time-stretch audio to play slower without changing pitch.
+
+    Args:
+        audio: float32 audio array.
+        rate: Stretch factor. < 1.0 = slower. E.g. 0.85 = 85% speed.
+        sr: Sample rate (needed for librosa).
+
+    Returns:
+        Slowed audio as float32 numpy array.
+    """
+    if rate >= 1.0:
+        return audio
+    try:
+        import librosa
+        stretched = librosa.effects.time_stretch(audio, rate=rate)
+        return stretched.astype(np.float32)
+    except ImportError:
+        logger.warning("librosa not installed — falling back to sample-rate trick (pitch will shift)")
+        # Fallback: resample to fake a lower playback rate.
+        # This changes pitch but is zero-dependency.
+        from scipy.signal import resample
+        new_length = int(len(audio) / rate)
+        return resample(audio, new_length).astype(np.float32)
+
+
+def _add_sentence_pauses(audio: np.ndarray, text: str, sr: int,
+                         pause_ms: int = 180) -> np.ndarray:
+    """Insert brief silence between sentences for natural breathing room.
+
+    Splits the audio proportionally by sentence boundaries in the text,
+    then inserts a short silence gap between each segment.
+    """
+    sentences = _SENTENCE_END.split(text.strip())
+    if len(sentences) <= 1:
+        return audio
+
+    # Estimate split points proportional to character count
+    char_counts = [len(s) for s in sentences]
+    total_chars = sum(char_counts)
+    if total_chars == 0:
+        return audio
+
+    pause_samples = int(sr * pause_ms / 1000)
+    pause = np.zeros(pause_samples, dtype=np.float32)
+
+    segments = []
+    offset = 0
+    for i, count in enumerate(char_counts):
+        frac = count / total_chars
+        end = offset + int(frac * len(audio))
+        if i == len(char_counts) - 1:
+            end = len(audio)
+        segments.append(audio[offset:end])
+        if i < len(char_counts) - 1:
+            segments.append(pause)
+        offset = end
+
+    return np.concatenate(segments)
 
 
 class Synthesizer:
@@ -97,7 +162,11 @@ class Synthesizer:
             self._voice_reference = str(ref_path)
 
     async def _synthesize_azure(self, text: str) -> np.ndarray:
-        """Synthesize using Azure OpenAI TTS — PCM output via REST."""
+        """Synthesize using Azure OpenAI TTS — PCM output via REST.
+
+        Uses the API speed parameter for pacing, plus light post-processing
+        to add natural pauses between sentences.
+        """
         import aiohttp
 
         url = self._get_azure_url()
@@ -124,6 +193,10 @@ class Synthesizer:
             pcm_array = np.frombuffer(pcm_bytes, dtype=np.int16)
             audio = pcm_array.astype(np.float32) / 32768.0
             self.sample_rate = AZURE_TTS_SR
+
+            # Add natural pauses between sentences
+            audio = _add_sentence_pauses(audio, text, AZURE_TTS_SR, pause_ms=200)
+
             return audio
 
         except Exception as e:

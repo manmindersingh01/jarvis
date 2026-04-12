@@ -204,14 +204,9 @@ class JarisPipeline:
             full_memory += "\n\n" + memory_context
 
         try:
-            # Collect the FULL response from Claude first
-            full_response = ""
-            async for sentence in self.brain.think(text, memory_context=full_memory):
-                if not self._running:
-                    break
-                full_response += sentence + " "
+            # Get the full response from Claude (single call, no streaming)
+            full_response = await self.brain.think(text, memory_context=full_memory)
 
-            full_response = full_response.strip()
             if not full_response:
                 return
 
