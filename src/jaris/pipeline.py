@@ -107,9 +107,27 @@ class JarisPipeline:
         # Create memory MCP server so Claude can save/recall memories
         memory_server = create_memory_server(self.knowledge, self.vector_store)
 
-        # Start brain with memory tools
+        # Build MCP servers dict
+        mcp_servers: dict = {"jaris-memory": memory_server}
+
+        # Add Spotify MCP server if credentials are configured
+        if self.config.spotify.client_id and self.config.spotify.client_secret:
+            mcp_servers["spotify"] = {
+                "command": "npx",
+                "args": ["-y", "@darrenjaws/spotify-mcp"],
+                "env": {
+                    "SPOTIFY_CLIENT_ID": self.config.spotify.client_id,
+                    "SPOTIFY_CLIENT_SECRET": self.config.spotify.client_secret,
+                    "SPOTIFY_REDIRECT_URI": self.config.spotify.redirect_uri,
+                },
+            }
+            logger.info("Spotify MCP server configured")
+        else:
+            logger.info("Spotify MCP server skipped (no credentials in config)")
+
+        # Start brain with tools
         system_prompt = build_system_prompt(user_name="Manminder")
-        await self.brain.start(system_prompt, mcp_servers={"jaris-memory": memory_server})
+        await self.brain.start(system_prompt, mcp_servers=mcp_servers)
 
         # Start UI WebSocket server (non-blocking, desktop app connects here)
         await ui_ws.start_server()

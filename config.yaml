@@ -37,3 +37,8 @@ memory:
   conversation_retention_hours: 24
   chroma_dir: "data/chroma"
   sqlite_path: "data/jaris.db"
+
+spotify:
+  client_id: "REDACTED_SPOTIFY_CLIENT_ID"
+  client_secret: "REDACTED_SPOTIFY_CLIENT_SECRET"
+  redirect_uri: "http://127.0.0.1:3000/callback"

@@ -62,12 +62,20 @@ class MemoryConfig:
 
 
 @dataclass
+class SpotifyConfig:
+    client_id: str = ""
+    client_secret: str = ""
+    redirect_uri: str = "http://127.0.0.1:3000/callback"
+
+
+@dataclass
 class JarisConfig:
     claude: ClaudeConfig = field(default_factory=ClaudeConfig)
     audio: AudioConfig = field(default_factory=AudioConfig)
     stt: STTConfig = field(default_factory=STTConfig)
     tts: TTSConfig = field(default_factory=TTSConfig)
     memory: MemoryConfig = field(default_factory=MemoryConfig)
+    spotify: SpotifyConfig = field(default_factory=SpotifyConfig)
     project_dir: Path = field(default_factory=lambda: Path.cwd())
 
 
@@ -104,6 +112,10 @@ def load_config(config_path: str | Path | None = None) -> JarisConfig:
             for k, v in raw["memory"].items():
                 if hasattr(config.memory, k):
                     setattr(config.memory, k, v)
+        if "spotify" in raw:
+            for k, v in raw["spotify"].items():
+                if hasattr(config.spotify, k):
+                    setattr(config.spotify, k, v)
 
     # Environment variable overrides
     config.claude.model = os.environ.get(
@@ -117,6 +129,16 @@ def load_config(config_path: str | Path | None = None) -> JarisConfig:
         config.tts.azure_endpoint = os.environ.get("AZURE_OPENAI_ENDPOINT", "")
     if not config.tts.azure_api_key:
         config.tts.azure_api_key = os.environ.get("AZURE_OPENAI_API_KEY", "")
+
+    # Spotify env var overrides
+    if not config.spotify.client_id:
+        config.spotify.client_id = os.environ.get("SPOTIFY_CLIENT_ID", "")
+    if not config.spotify.client_secret:
+        config.spotify.client_secret = os.environ.get("SPOTIFY_CLIENT_SECRET", "")
+    if not config.spotify.redirect_uri:
+        config.spotify.redirect_uri = os.environ.get(
+            "SPOTIFY_REDIRECT_URI", "http://127.0.0.1:3000/callback"
+        )
 
     config.project_dir = config_path.parent
 

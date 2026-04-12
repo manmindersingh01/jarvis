@@ -30,6 +30,10 @@ _MODERATE_KEYWORDS = [
     "open", "run", "execute", "remember", "what do you know",
     "recall", "forget", "weather", "news", "email", "file",
     "download", "install", "show me",
+    # Spotify / music control
+    "play", "pause", "skip", "next song", "previous", "spotify",
+    "music", "song", "track", "playlist", "volume", "queue",
+    "what's playing", "now playing", "resume", "shuffle", "repeat",
 ]
 
 
