@@ -17,8 +17,15 @@ from jaris.config import JarisConfig
 
 logger = logging.getLogger(__name__)
 
-# Complex = user wants you to CREATE/BUILD/WRITE something (action phrases, not questions)
-_COMPLEX_PHRASES = [
+# Sonnet = deep research, multi-step web search, complex analysis
+_SONNET_PHRASES = [
+    "research", "deep dive", "find me the best", "compare options",
+    "look into", "investigate", "thorough search",
+    "search and summarize", "find alternatives",
+]
+
+# Opus = creating/building/writing something substantial
+_OPUS_PHRASES = [
     "write a", "write me", "write code", "code a", "code for",
     "build a", "build me", "create a", "create me",
     "design a", "design me", "plan a", "plan me", "plan my week",
@@ -33,24 +40,12 @@ _COMPLEX_PHRASES = [
     "architecture for",
 ]
 
-# Moderate = needs tools (web search, files, Spotify, system commands)
-_MODERATE_KEYWORDS = [
-    "search", "find", "look up", "check the web", "google", "browse",
-    "open", "run", "execute", "remember", "what do you know",
-    "recall", "forget", "weather", "news", "email", "file",
-    "download", "install", "show me",
-    # Spotify / music control
-    "play", "pause", "skip", "next song", "previous", "spotify",
-    "music", "song", "track", "playlist", "volume", "queue",
-    "what's playing", "now playing", "resume", "shuffle", "repeat",
-]
-
 
 class JarisBrain:
     """Three-tier brain:
-    - Tier 1 (Haiku):  simple conversation — no tools, effort=low, max_turns=1
-    - Tier 2 (Sonnet): moderate tasks — full tools + MCP, max_turns=3
-    - Tier 3 (Opus):   complex tasks — full tools + MCP, max_turns=5
+    - Tier 1 (Haiku):  everything normal — chat, music, apps, weather, quick tasks
+    - Tier 2 (Sonnet): deep research, multi-step web searches, thorough investigation
+    - Tier 3 (Opus):   creating code, building things, complex analysis, review
     """
 
     def __init__(self, config: JarisConfig) -> None:
@@ -69,19 +64,18 @@ class JarisBrain:
         mcp = mcp_servers or {}
         allowed_tools = ["Read", "Write", "Edit", "Bash", "Glob", "Grep", "WebSearch", "WebFetch"]
 
-        # Tier 1: Haiku — simple chat, no tools, fast
+        # Tier 1: Haiku — fast, handles everything normal (chat, music, apps, weather)
         haiku_options = ClaudeAgentOptions(
             model="claude-haiku-4-5",
-            allowed_tools=[],
-            disallowed_tools=allowed_tools,
+            allowed_tools=allowed_tools,
             permission_mode="bypassPermissions",
-            max_turns=1,
-            max_budget_usd=0.10,
+            max_turns=2,
+            max_budget_usd=0.15,
             include_partial_messages=False,
             system_prompt=system_prompt,
             cwd=str(self.config.project_dir),
+            mcp_servers=mcp,
             effort="low",
-            thinking={"type": "disabled"},
         )
 
         # Tier 2: Sonnet — moderate tasks, full tools + MCP
@@ -131,38 +125,37 @@ class JarisBrain:
         logger.info("Brain disconnected")
 
     def _classify_complexity(self, text: str) -> str:
-        """Classify query complexity → 'simple', 'moderate', or 'complex'.
+        """Classify query → 'haiku', 'sonnet', or 'opus'.
 
-        Uses phrases (not single words) for complex to avoid false positives.
-        'What are my plans?' → simple (asking, not creating)
-        'Plan my week for me' → complex (creating something)
-        'Play some music' → moderate (needs Spotify tools)
+        Haiku handles EVERYTHING normal: chat, music, apps, weather, quick tasks.
+        Sonnet only for deep research / multi-step investigation.
+        Opus only for creating code, building things, complex analysis.
         """
         text_lower = text.lower()
 
-        # Complex: requires creating/building/writing — match PHRASES not words
-        if any(phrase in text_lower for phrase in _COMPLEX_PHRASES):
-            return "complex"
+        # Opus: creating/building/writing something substantial
+        if any(phrase in text_lower for phrase in _OPUS_PHRASES):
+            return "opus"
 
-        # Moderate: needs tools (web, files, Spotify, system)
-        if any(kw in text_lower for kw in _MODERATE_KEYWORDS):
-            return "moderate"
+        # Sonnet: deep research, thorough investigation
+        if any(phrase in text_lower for phrase in _SONNET_PHRASES):
+            return "sonnet"
 
-        # Simple: everything else (greetings, questions, casual chat)
-        return "simple"
+        # Haiku: everything else (chat, music, apps, weather, simple tasks)
+        return "haiku"
 
     async def think(self, user_input: str, memory_context: str = "") -> str:
         """Route to haiku, sonnet, or opus based on query complexity."""
         tier = self._classify_complexity(user_input)
 
-        if tier == "complex":
-            logger.info("Using Tier 3 brain (opus)")
+        if tier == "opus":
+            logger.info("Using opus (complex task)")
             client = self._opus_client
-        elif tier == "moderate":
-            logger.info("Using Tier 2 brain (sonnet)")
+        elif tier == "sonnet":
+            logger.info("Using sonnet (deep research)")
             client = self._sonnet_client
         else:
-            logger.info("Using Tier 1 brain (haiku)")
+            logger.info("Using haiku (fast)")
             client = self._haiku_client
 
         if client is None:
