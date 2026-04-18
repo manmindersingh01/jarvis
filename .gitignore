@@ -12,6 +12,8 @@ venv/
 data/models/
 data/chroma/
 data/jaris.db
+data/voices/
+data/*.wav
 
 # Config
 .env
@@ -28,6 +30,12 @@ config.local.yaml
 
 # Superpowers brainstorm
 .superpowers/
+
+# Task tracking
+tasks/
+
+# Claude config
+.claude/
 
 # Desktop app build
 desktop/node_modules/

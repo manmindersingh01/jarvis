@@ -22,8 +22,8 @@ stt:
 
 tts:
   engine: "azure"  # "azure" (best), "edge" (free fallback), "macos" (instant), "chatterbox" (voice clone)
-  azure_endpoint: "REDACTED_AZURE_ENDPOINT"
-  azure_api_key: "REDACTED_AZURE_API_KEY"
+  azure_endpoint: ""  # set via AZURE_OPENAI_ENDPOINT env var
+  azure_api_key: ""   # set via AZURE_OPENAI_API_KEY env var
   azure_deployment: "tts"
   azure_voice: "nova"  # clearest enunciation, warm and friendly
   azure_speed: 0.90  # slightly slower for clarity
@@ -39,6 +39,6 @@ memory:
   sqlite_path: "data/jaris.db"
 
 spotify:
-  client_id: "REDACTED_SPOTIFY_CLIENT_ID"
-  client_secret: "REDACTED_SPOTIFY_CLIENT_SECRET"
+  client_id: ""      # set via SPOTIFY_CLIENT_ID env var
+  client_secret: ""  # set via SPOTIFY_CLIENT_SECRET env var
   redirect_uri: "http://127.0.0.1:3000/callback"
